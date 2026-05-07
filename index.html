@@ -1272,10 +1272,13 @@
                 <label>Frequency</label>
                 <select id="medFrequency">
                   <option value="">Select</option>
-                  <option value="OD - 8 AM">OD - 8 AM</option>
-                  <option value="BID - 8 AM, 6 PM">BID - 8 AM, 6 PM</option>
-                  <option value="TID - 8 AM, 1 PM, 6 PM">TID - 8 AM, 1 PM, 6 PM</option>
-                  <option value="QID - 8 AM, 12 PM, 4 PM, 8 PM">QID - 8 AM, 12 PM, 4 PM, 8 PM</option>
+                  <option value="OD">OD - 8 AM</option>
+                  <option value="BID">BID - 8 AM, 6 PM</option>
+                  <option value="TID">TID - 8 AM, 1 PM, 6 PM</option>
+                  <option value="QID">QID - 8 AM, 12 PM, 4 PM, 8 PM</option>
+                  <option value="q4">q4 - Every 4 hours</option>
+                  <option value="q6">q6 - Every 6 hours</option>
+                  <option value="q8">q8 - Every 8 hours</option>
                   <option value="STAT">STAT</option>
                   <option value="PRN">PRN</option>
                   <option value="Others">Others</option>
@@ -1302,15 +1305,6 @@
                 </select>
               </div>
               <div><label>Dosage</label><input id="medDose" type="text"></div>
-              <div>
-                <label>Type</label>
-                <select id="medType">
-                  <option value="">Select</option>
-                  <option>Routine</option>
-                  <option>PRN</option>
-                  <option>STAT</option>
-                </select>
-              </div>
               <div>
                 <label>Given?</label>
                 <select id="medGiven">
@@ -1342,7 +1336,6 @@
                     <th>Route</th>
                     <th>Dose</th>
                     <th>Frequency</th>
-                    <th>Type</th>
                     <th>Given</th>
                     <th>Nurse</th>
                   </tr>
@@ -1888,6 +1881,46 @@
       `;
     }
 
+
+    function getMedicationFrequencyLabel(freq){
+      const labels = {
+        "OD": "OD - 8 AM",
+        "BID": "BID - 8 AM, 6 PM",
+        "TID": "TID - 8 AM, 1 PM, 6 PM",
+        "QID": "QID - 8 AM, 12 PM, 4 PM, 8 PM",
+        "q4": "q4 - Every 4 hours",
+        "q6": "q6 - Every 6 hours",
+        "q8": "q8 - Every 8 hours",
+        "STAT": "STAT",
+        "PRN": "PRN",
+        "Others": "Others"
+      };
+      return labels[freq] || freq || "";
+    }
+
+    function populateMedicationTimes(selectedTime = ""){
+      const freq = document.getElementById("medFrequency")?.value || "";
+      const timeSelect = document.getElementById("medTime");
+      if(!timeSelect) return;
+
+      const scheduleMap = {
+        "OD": ["8 AM"],
+        "BID": ["8 AM", "6 PM"],
+        "TID": ["8 AM", "1 PM", "6 PM"],
+        "QID": ["8 AM", "12 PM", "4 PM", "8 PM"],
+        "q4": ["12 AM", "4 AM", "8 AM", "12 PM", "4 PM", "8 PM"],
+        "q6": ["12 AM", "6 AM", "12 PM", "6 PM"],
+        "q8": ["6 AM", "2 PM", "10 PM"],
+        "STAT": ["STAT - Now"],
+        "PRN": ["PRN - As needed"],
+        "Others": ["Other time"]
+      };
+
+      const times = scheduleMap[freq] || [];
+      timeSelect.innerHTML = '<option value="">Select</option>' + times.map(t => `<option value="${t}">${t}</option>`).join("");
+      if(selectedTime) timeSelect.value = selectedTime;
+    }
+
     function renderDashboard(){
       const rec = getCurrentRecord();
       document.getElementById("metricPatients").textContent = state.patients.length;
@@ -2088,8 +2121,7 @@
           <td>${escapeHtml(x.name)}</td>
           <td>${escapeHtml(x.route)}</td>
           <td>${escapeHtml(x.dose)}</td>
-          <td>${escapeHtml(x.frequency)}</td>
-          <td>${escapeHtml(x.type)}</td>
+          <td>${escapeHtml(getMedicationFrequencyLabel(x.frequency))}</td>
           <td>${x.given === "Yes" ? '<span class="success">Given</span>' : '<span class="danger">Not Given</span>'}</td>
           <td>${x.given === "Yes" ? escapeHtml(x.nurse || "") : ""}</td>
         `;
@@ -2154,7 +2186,6 @@
         tr.innerHTML = `
           <td>${escapeHtml(x.date)}</td>
           <td>${escapeHtml(x.time)}</td>
-          <td>${escapeHtml(x.type)}</td>
           <td>${x.status === "Pending" ? '<span class="pill-danger">Pending</span>' : '<span class="success">' + escapeHtml(x.status || "") + '</span>'}</td>
         `;
         tbody.appendChild(tr);
@@ -2420,7 +2451,7 @@
         <h3 style="margin-top:16px;">Medication Sheet</h3>
         <table class="print-table">
           <thead>
-            <tr><th>Date</th><th>Scheduled Time Given</th><th>Medication</th><th>Route</th><th>Dose</th><th>Frequency</th><th>Type</th><th>Given</th></tr>
+            <tr><th>Date</th><th>Scheduled Time Given</th><th>Medication</th><th>Route</th><th>Dose</th><th>Frequency</th><th>Given</th></tr>
           </thead>
           <tbody>
             ${sortByLatest(rec.medications).slice(0,15).map(m => `
@@ -2430,8 +2461,7 @@
                 <td>${escapeHtml(m.name)}</td>
                 <td>${escapeHtml(m.route)}</td>
                 <td>${escapeHtml(m.dose)}</td>
-                <td>${escapeHtml(m.frequency)}</td>
-                <td>${escapeHtml(m.type)}</td>
+                <td>${escapeHtml(getMedicationFrequencyLabel(m.frequency))}</td>
                 <td>${escapeHtml(m.given)}</td>
               </tr>
             `).join("") || `<tr><td colspan="8">No entries</td></tr>`}
@@ -2441,7 +2471,7 @@
         <h3 style="margin-top:16px;">Laboratory Sheet</h3>
         <table class="print-table">
           <thead>
-            <tr><th>Date</th><th>Time</th><th>Type</th><th>Status</th></tr>
+            <tr><th>Date</th><th>Time</th><th>Status</th></tr>
           </thead>
           <tbody>
             ${sortByLatest(rec.labs).slice(0,10).map(l => `
@@ -2727,7 +2757,7 @@
       renderSearchPatients(document.getElementById("patientSearchInput")?.value || "");
       renderPrintableChart();
       drawVitalSignsChart();
-    }
+    populateMedicationTimes(val("medTime"));}
 
     document.getElementById("saveDemographicBtn").addEventListener("click", () => {
       const patientName = val("patientName");
@@ -3044,7 +3074,6 @@
         route: val("medRoute"),
         dose: val("medDose"),
         frequency: val("medFrequency"),
-        type: val("medType"),
         given: val("medGiven"),
         nurse: val("medGiven") === "Yes" ? val("medNurse") : ""
       };
@@ -3058,7 +3087,7 @@
       }
       rec.medications.unshift(entry);
       saveState();
-      ["medDate","medName","medRoute","medDose","medFrequency","medType","medGiven","medNurse"].forEach(id => setVal(id,""));
+      ["medDate","medName","medRoute","medDose","medFrequency","medGiven","medNurse"].forEach(id => setVal(id,""));
       updateMedTimeOptions();
       updateMedNurseVisibility();
     });
@@ -3127,6 +3156,12 @@
         renderSearchPatients(document.getElementById("patientSearchInput").value);
       }
     });
+
+
+    const medFrequencyEl = document.getElementById("medFrequency");
+    if(medFrequencyEl){
+      medFrequencyEl.addEventListener("change", () => populateMedicationTimes());
+    }
 
     if(state.patients.length && !state.currentPatientId){
       state.currentPatientId = state.patients[0].id;
