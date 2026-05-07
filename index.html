@@ -1,0 +1,3139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prototype Hospital Information System by MSH</title>
+  <style>
+    :root{
+      --blue:#145da0;
+      --blue-dark:#0c2d48;
+      --blue-soft:#edf6ff;
+      --yellow:#ffd54f;
+      --yellow-soft:#fff7cf;
+      --white:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --border:#d7dee8;
+      --danger:#c62828;
+      --success:#1b5e20;
+      --shadow:0 10px 25px rgba(0,0,0,.10);
+      --radius:14px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      color:var(--text);
+      background:linear-gradient(180deg, #f9fbff 0%, #eef6ff 100%);
+    }
+
+    .hidden{display:none !important}
+    .danger{color:var(--danger)!important;font-weight:700}
+    .success{color:var(--success)!important;font-weight:700}
+    .muted{color:var(--muted)}
+    .nowrap{white-space:nowrap}
+
+    .topbar{
+      background:linear-gradient(90deg, var(--blue-dark), var(--blue));
+      color:#fff;
+      padding:16px 22px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:14px;
+      position:sticky;
+      top:0;
+      z-index:40;
+      box-shadow:var(--shadow);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      font-weight:700;
+      font-size:20px;
+      line-height:1.2;
+    }
+
+    .brand-badge{
+      background:var(--yellow);
+      color:#111;
+      border-radius:12px;
+      padding:8px 11px;
+      font-weight:800;
+    }
+
+    .topbar-actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    button{
+      border:none;
+      border-radius:10px;
+      padding:10px 14px;
+      font-weight:700;
+      cursor:pointer;
+      transition:.18s ease;
+    }
+    button:hover{transform:translateY(-1px)}
+    .btn-primary{background:var(--yellow); color:#111}
+    .btn-secondary{background:#fff; color:var(--blue-dark)}
+    .btn-danger{background:#d32f2f; color:#fff}
+    .btn-blue{background:var(--blue); color:#fff}
+
+    .login-wrap{
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:24px;
+      background:linear-gradient(140deg, #eef7ff, #fffbe0);
+    }
+
+    .login-card{
+      width:min(460px, 100%);
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:28px;
+      box-shadow:var(--shadow);
+    }
+
+    .login-card h1{
+      margin:0 0 8px;
+      color:var(--blue-dark);
+    }
+
+    .login-card p{
+      color:var(--muted);
+      margin-top:0;
+    }
+
+    .grid{display:grid; gap:14px}
+    .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+    label{
+      display:block;
+      margin-bottom:6px;
+      font-size:13px;
+      font-weight:700;
+    }
+
+    input, select, textarea{
+      width:100%;
+      border:1px solid var(--border);
+      border-radius:10px;
+      padding:10px 12px;
+      font-size:14px;
+      outline:none;
+      background:#fff;
+    }
+
+    input:focus, select:focus, textarea:focus{
+      border-color:var(--blue);
+      box-shadow:0 0 0 3px rgba(20,93,160,.12);
+    }
+
+    textarea{
+      min-height:88px;
+      resize:vertical;
+    }
+
+    .app{
+      display:grid;
+      grid-template-columns:290px 1fr;
+      min-height:calc(100vh - 74px);
+    }
+
+    .sidebar{
+      background:#fff;
+      border-right:1px solid var(--border);
+      padding:18px;
+    }
+
+    .menu-title{
+      font-size:12px;
+      text-transform:uppercase;
+      color:var(--muted);
+      letter-spacing:.08em;
+      margin:0 0 10px;
+    }
+
+    .menu button{
+      width:100%;
+      margin-bottom:10px;
+      text-align:left;
+      background:var(--blue-soft);
+      color:var(--blue-dark);
+      border:1px solid #d8e8ff;
+    }
+
+    .menu button.active{
+      background:linear-gradient(90deg, var(--yellow-soft), #fffdf0);
+      border:1px solid #f1d56b;
+      color:#111;
+    }
+
+    .content{
+      padding:22px;
+    }
+
+    .patient-top-wrap{
+      position:static;
+      margin-bottom:18px;
+    }
+
+    .patient-banner{
+      background:#fff;
+      border:1px solid var(--border);
+      border-left:8px solid var(--yellow);
+      border-radius:16px;
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+
+    .patient-banner h3{
+      margin:0 0 10px;
+      color:var(--blue-dark);
+    }
+
+    .patient-banner-grid{
+      display:grid;
+      grid-template-columns:repeat(4, minmax(0,1fr));
+      gap:10px 16px;
+      font-size:14px;
+    }
+
+    .patient-banner-item{
+      background:#f9fbff;
+      border:1px solid #e2edf9;
+      border-radius:10px;
+      padding:8px 10px;
+    }
+
+    .patient-banner-item b{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:4px;
+      text-transform:uppercase;
+      letter-spacing:.03em;
+    }
+
+    .page{display:none}
+    .page.active{display:block; animation:fadeIn .22s ease}
+
+    @keyframes fadeIn{
+      from{opacity:0;transform:translateY(6px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    .card{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+      margin-bottom:18px;
+    }
+
+    .card h2, .card h3{
+      margin-top:0;
+      color:var(--blue-dark);
+    }
+
+    .summary-box{
+      background:var(--blue-soft);
+      border-left:6px solid var(--yellow);
+      border-radius:10px;
+      padding:12px 14px;
+    }
+
+    .metric-grid{
+      display:grid;
+      grid-template-columns:repeat(4, minmax(0,1fr));
+      gap:14px;
+      margin-top:14px;
+    }
+
+    .metric{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:16px;
+      box-shadow:var(--shadow);
+    }
+
+    .metric .k{
+      font-size:12px;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+
+    .metric .v{
+      font-size:28px;
+      font-weight:800;
+      color:var(--blue-dark);
+      margin-top:6px;
+    }
+
+    .flag-list{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+
+    .flag{
+      border-radius:999px;
+      padding:6px 10px;
+      font-size:12px;
+      font-weight:700;
+      border:1px solid var(--border);
+      background:#f8fafc;
+    }
+
+    .flag.warn{
+      background:#fff3cd;
+      border-color:#ffe08a;
+      color:#8a5a00;
+    }
+
+    .flag.red{
+      background:#ffebee;
+      border-color:#ffcdd2;
+      color:#b71c1c;
+    }
+
+    .flag.green{
+      background:#e8f5e9;
+      border-color:#c8e6c9;
+      color:#1b5e20;
+    }
+
+    .table-wrap{overflow:auto}
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      background:#fff;
+    }
+
+    th, td{
+      border:1px solid var(--border);
+      padding:10px;
+      text-align:left;
+      vertical-align:top;
+      font-size:14px;
+    }
+
+    th{
+      background:var(--yellow-soft);
+      color:#111;
+    }
+
+    .pill-danger{
+      display:inline-block;
+      background:#ffebee;
+      color:#b71c1c;
+      border:1px solid #ffcdd2;
+      padding:4px 8px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+    }
+
+    .pill-normal{
+      display:inline-block;
+      background:#e8f5e9;
+      color:#1b5e20;
+      border:1px solid #c8e6c9;
+      padding:4px 8px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+    }
+
+    .search-row{
+      display:grid;
+      grid-template-columns:2fr auto auto;
+      gap:10px;
+      margin-top:12px;
+    }
+
+    .modal-backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.48);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:18px;
+      z-index:99;
+    }
+
+    .modal{
+      width:min(840px, 100%);
+      max-height:90vh;
+      overflow:auto;
+      background:#fff;
+      border-radius:18px;
+      padding:24px;
+      box-shadow:0 20px 45px rgba(0,0,0,.25);
+    }
+
+    .print-sheet{
+      background:#fff;
+      color:#000;
+      padding:20px;
+      border:1px solid var(--border);
+      border-radius:14px;
+    }
+
+    .print-sheet h1, .print-sheet h2, .print-sheet h3{
+      margin:0 0 10px;
+      color:#000;
+    }
+
+    .print-table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:8px;
+    }
+
+    .print-table th, .print-table td{
+      border:1px solid #000;
+      padding:6px 8px;
+      font-size:12px;
+    }
+
+    .section-title{
+      font-weight:800;
+      margin:14px 0 8px;
+      color:var(--blue-dark);
+    }
+
+    .subtle{
+      background:#f8fbff;
+      border:1px dashed #c9d9ee;
+      border-radius:10px;
+      padding:10px 12px;
+    }
+
+    .action-wrap{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .completed-row{
+      background:#e8f5e9 !important;
+      color:var(--success);
+      font-weight:700;
+    }
+
+    #loginDeniedMessage{
+      margin-top:12px;
+      color:var(--danger);
+      font-weight:800;
+    }
+
+    @media (max-width: 1024px){
+      .app{grid-template-columns:1fr}
+      .sidebar{border-right:none;border-bottom:1px solid var(--border)}
+      .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .grid-2,.grid-3,.grid-4,.search-row,.patient-banner-grid{grid-template-columns:1fr}
+      .topbar{position:static}
+    }
+
+    @media print{
+      body *{visibility:hidden}
+      #printableChart, #printableChart *{visibility:visible}
+      #printableChart{
+        position:absolute;
+        left:0;
+        top:0;
+        width:100%;
+        background:#fff;
+        padding:0;
+        margin:0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loginScreen" class="login-wrap">
+    <div class="login-card">
+      <div class="brand" style="margin-bottom:14px;">
+        <div class="brand-badge">MSH</div>
+        <div>Prototype Hospital Information System</div>
+      </div>
+      <h1>Log In</h1>
+      <p>Authorized use only.</p>
+
+      <div class="grid">
+        <div>
+          <label for="loginUser">Username</label>
+          <input id="loginUser" type="text" autocomplete="username">
+        </div>
+        <div>
+          <label for="loginPass">Password</label>
+          <input id="loginPass" type="password" autocomplete="current-password">
+        </div>
+      </div>
+
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn-primary" id="loginBtn">Log In</button>
+        <button class="btn-secondary" id="resetAllBtn" type="button">Reset All Local Records</button>
+      </div>
+      <div id="loginDeniedMessage" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div id="privacyModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h2 style="margin-top:0; color:var(--blue-dark);">Data Privacy Notice</h2>
+
+      <p>
+        This Prototype Hospital Information System by MSH is intended for authorized academic and clinical simulation use only.
+        Patient information encoded in this system must be treated as confidential health information and must not be accessed,
+        shared, copied, or disclosed without proper authorization.
+      </p>
+
+      <p>
+        The system collects only necessary information for documentation and monitoring, including patient demographics,
+        assessments, vital signs, intake and output, doctor’s orders, IV therapy, medication records, laboratory requests,
+        and FDAR nursing notes.
+      </p>
+
+      <p>
+        Data is collected through direct user input by an authorized user. The user is responsible for ensuring accuracy,
+        privacy, confidentiality, and ethical use of the encoded electronic health record.
+      </p>
+
+      <p>
+        To safeguard patient information, access is controlled through login authentication, and users must review and agree
+        to this notice before using the system. Users must log out after use, avoid leaving the device unattended, and handle
+        printed patient charts securely.
+      </p>
+
+      <p>
+        Records may be retained for up to <b>25 years</b> or transferred lawfully during transfer of care to another hospital
+        or healthcare facility. After the retention period or once records are no longer needed, digital records shall be
+        permanently deleted from browser/local storage, while printed records shall be shredded or securely disposed of to
+        prevent unauthorized access or disclosure.
+      </p>
+
+      <p>
+        By clicking <b>I Agree</b>, the user acknowledges responsibility to protect patient confidentiality and to use this
+        electronic health record ethically and only for legitimate healthcare, academic, or clinical simulation purposes.
+      </p>
+
+      <div style="margin-top:18px; display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn-danger" id="declinePrivacyBtn">Decline</button>
+        <button class="btn-primary" id="agreePrivacyBtn">I Agree</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="appShell" class="hidden">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-badge">MSH</div>
+        <div>Prototype Hospital Information System by MSH</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-secondary" id="newPatientBtn">New Patient Record</button>
+        <button class="btn-secondary" id="printChartBtn">Print Patient Chart</button>
+        <button class="btn-primary" id="logoutBtn">Log Out</button>
+      </div>
+    </div>
+
+    <div class="app">
+      <aside class="sidebar">
+        <div class="menu-title">Modules</div>
+        <div class="menu" id="menu">
+          <button data-page="dashboardPage" class="active">Dashboard</button>
+          <button data-page="patientSearchPage">Search Patient</button>
+          <button data-page="demographicPage">Patient Demographic Profile</button>
+          <button data-page="headToToePage">Head-to-Toe Assessment</button>
+          <button data-page="vitalsPage">Vital Signs Record</button>
+          <button data-page="ioPage">I &amp; O Sheet</button>
+          <button data-page="doctorsOrderPage">Doctor’s Order Sheet</button>
+          <button data-page="ivPage">IV Sheet / IV Fluids Menu</button>
+          <button data-page="medPage">Medication Sheet</button>
+          <button data-page="labPage">Laboratory Sheet</button>
+          <button data-page="fdarPage">FDAR Notes</button>
+          <button data-page="printablePage">Printable Patient Chart View</button>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div class="patient-top-wrap">
+          <div id="stickyPatientBanner" class="patient-banner">
+            <h3>Current Patient Summary</h3>
+            <div class="muted">No patient selected yet.</div>
+          </div>
+        </div>
+
+        <section id="dashboardPage" class="page active">
+          <div class="card">
+            <h2>Dashboard</h2>
+            <div id="patientSummary" class="summary-box">No patient selected yet.</div>
+
+            <div class="metric-grid">
+              <div class="metric">
+                <div class="k">Patients Stored</div>
+                <div class="v" id="metricPatients">0</div>
+              </div>
+              <div class="metric">
+                <div class="k">Vital Sign Entries</div>
+                <div class="v" id="metricVitals">0</div>
+              </div>
+              <div class="metric">
+                <div class="k">Medication Entries</div>
+                <div class="v" id="metricMeds">0</div>
+              </div>
+              <div class="metric">
+                <div class="k">FDAR Notes</div>
+                <div class="v" id="metricNotes">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-2">
+            <div class="card">
+              <h3>Patient Safety Tags</h3>
+              <div id="dashboardFlags" class="flag-list">
+                <span class="flag">No tags yet</span>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Quick Use Guide</h3>
+              <div class="subtle">
+                1. Create or select a patient.<br>
+                2. Complete demographic profile.<br>
+                3. Complete head-to-toe assessment.<br>
+                4. Add vital signs, I&amp;O, doctor’s orders, IV, medication, labs, and FDAR notes.<br>
+                5. Open Printable Patient Chart View when ready.
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Pending Tasks</h3>
+            <div id="pendingDashboard" class="summary-box">No pending tasks.</div>
+          </div>
+        </section>
+
+        <section id="patientSearchPage" class="page">
+          <div class="card">
+            <h2>Search Patient</h2>
+            <div class="search-row">
+              <input id="patientSearchInput" type="text" placeholder="Search by patient name or hospital number">
+              <select id="patientCategorySearch">
+                <option value="All">All Categories</option>
+                <option>Adult</option>
+                <option>Pediatric</option>
+                <option>Geriatric</option>
+                <option>Psychiatric</option>
+                <option>Obstetric</option>
+              </select>
+              <button class="btn-primary" id="patientSearchBtn">Search</button>
+              <button class="btn-secondary" id="patientSearchClearBtn">Show All</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Stored Patients</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Patient Name</th>
+                    <th>Hospital Number</th>
+                    <th>Age</th>
+                    <th>Sex</th>
+                    <th>Category</th>
+                    <th>Admitting Diagnosis</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="patientSearchResults"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="demographicPage" class="page">
+          <div class="card">
+            <h2>Patient Demographic Profile</h2>
+
+            <div class="grid grid-3">
+              <div>
+                <label>Patient Name</label>
+                <input id="patientName" type="text">
+              </div>
+              <div>
+                <label>Birthday</label>
+                <input id="birthday" type="date">
+              </div>
+              <div>
+                <label>Age (auto-computed Y-M-D)</label>
+                <input id="ageDisplay" type="text" readonly>
+              </div>
+
+              <div>
+                <label>Sex</label>
+                <select id="sex">
+                  <option value="">Select</option>
+                  <option>Male</option>
+                  <option>Female</option>
+                </select>
+              </div>
+              <div>
+                <label>Patient Category</label>
+                <select id="patientCategory">
+                  <option value="">Select</option>
+                  <option>Adult</option>
+                  <option>Pediatric</option>
+                  <option>Geriatric</option>
+                  <option>Psychiatric</option>
+                  <option>Obstetric</option>
+                </select>
+              </div>
+              <div>
+                <label>Religion</label>
+                <input id="religion" type="text">
+              </div>
+              <div>
+                <label>Blood Type</label>
+                <select id="bloodType">
+                  <option value="">Select</option>
+                  <option>A+</option>
+                  <option>A-</option>
+                  <option>B+</option>
+                  <option>B-</option>
+                  <option>AB+</option>
+                  <option>AB-</option>
+                  <option>O+</option>
+                  <option>O-</option>
+                  <option>Unknown</option>
+                </select>
+              </div>
+              <div>
+                <label>Ward</label>
+                <input id="wardNumber" type="text">
+              </div>
+              <div>
+                <label>Bed #</label>
+                <input id="bedNumber" type="text">
+              </div>
+
+              <div>
+                <label>Hospital Number</label>
+                <input id="hospitalNumber" type="text" readonly >
+              </div>
+              <div>
+                <label>Attending Physician</label>
+                <input id="attendingPhysician" type="text" placeholder="Enter attending physician">
+              </div>
+              <div>
+                <label>Municipality / City</label>
+                <select id="municipality">
+                  <option value="">Select</option>
+                  <option value="Imus">Imus</option>
+                  <option value="Bacoor">Bacoor</option>
+                  <option value="Dasmariñas">Dasmariñas</option>
+                  <option value="General Trias">General Trias</option>
+                  <option value="Kawit">Kawit</option>
+                  <option value="Noveleta">Noveleta</option>
+                  <option value="Rosario">Rosario</option>
+                  <option value="Tanza">Tanza</option>
+                  <option value="Trece Martires">Trece Martires</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label>Barangay</label>
+                <select id="barangay">
+                  <option value="">Select municipality first</option>
+                </select>
+              </div>
+
+              <div>
+                <label>Full Address / Street / House No.</label>
+                <input id="streetAddress" type="text">
+              </div>
+              <div>
+                <label>Chief Complaint (CC)</label>
+                <input id="cc" type="text">
+              </div>
+              <div>
+                <label>Admitting Diagnosis</label>
+                <input id="admittingDiagnosis" type="text">
+              </div>
+
+              <div>
+                <label>Other Diagnoses</label>
+                <input id="otherDiagnoses" type="text">
+              </div>
+              <div>
+                <label>Allergies (Food, Meds, Scents, Particles, Others)</label>
+                <input id="allergies" type="text">
+              </div>
+              <div>
+                <label>Reaction to Allergies</label>
+                <input id="allergyReaction" type="text">
+              </div>
+
+              <div>
+                <label>Diet</label>
+                <select id="diet">
+                  <option value="">Select</option>
+                  <option>Regular Diet</option>
+                  <option>Soft Diet</option>
+                  <option>Clear Liquid Diet</option>
+                  <option>Full Liquid Diet</option>
+                  <option>NPO</option>
+                  <option>Low Sodium Diet</option>
+                  <option>Diabetic Diet</option>
+                  <option>Renal Diet</option>
+                  <option>Low Fat Diet</option>
+                  <option>High Fiber Diet</option>
+                  <option>Others</option>
+                </select>
+              </div>
+              <div style="grid-column: span 2;">
+                <label>Contact in Case of Emergency</label>
+                <input id="emergencyContact" type="text" placeholder="Name / Relationship / Contact Number">
+              </div>
+              <div>
+                <label>Date &amp; Time of Admission</label>
+                <input id="admissionDateTime" type="datetime-local">
+              </div>
+            </div>
+
+            <div class="section-title">Patient Tags / Special Precautions</div>
+            <div class="grid grid-4">
+              <label style="display:flex; gap:8px; align-items:center; font-weight:normal;">
+                <input id="tagFallRisk" type="checkbox" style="width:auto;"> Risk for Fall
+              </label>
+              <label style="display:flex; gap:8px; align-items:center; font-weight:normal;">
+                <input id="tagPsych" type="checkbox" style="width:auto;"> Psychiatric Patient
+              </label>
+              <label style="display:flex; gap:8px; align-items:center; font-weight:normal;">
+                <input id="tagCloseMonitoring" type="checkbox" style="width:auto;"> Close Monitoring
+              </label>
+              <label style="display:flex; gap:8px; align-items:center; font-weight:normal;">
+                <input id="tagIsolation" type="checkbox" style="width:auto;"> Isolation Precaution
+              </label>
+              <label style="display:flex; gap:8px; align-items:center; font-weight:normal;">
+                <input id="tagSeizure" type="checkbox" style="width:auto;"> Seizure Precaution
+              </label>
+              <label style="display:flex; gap:8px; align-items:center; font-weight:normal;">
+                <input id="tagAspiration" type="checkbox" style="width:auto;"> Aspiration Precaution
+              </label>
+              <label style="display:flex; gap:8px; align-items:center; font-weight:normal;">
+                <input id="tagBleeding" type="checkbox" style="width:auto;"> Bleeding Precaution
+              </label>
+              <label style="display:flex; gap:8px; align-items:center; font-weight:normal;">
+                <input id="tagOtherPrecautionToggle" type="checkbox" style="width:auto;"> Other Precaution
+              </label>
+            </div>
+
+            <div style="margin-top:12px;">
+              <label>Other Precaution Details</label>
+              <input id="tagOtherPrecautionText" type="text">
+            </div>
+
+            <div style="margin-top:16px;">
+              <button class="btn-primary" id="saveDemographicBtn">Save Demographic Profile</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="headToToePage" class="page">
+          <div class="card">
+            <h2>Head-to-Toe Assessment</h2>
+            <p class="muted">Complete once before entering vital signs.</p>
+
+            
+            <div class="section-title">Neurologic Scoring and Pain Assessment</div>
+            <p class="muted">Pain scale automatically matches the saved demographic age: pediatric clients show Wong-Baker Faces; adult clients show Numeric Pain Scale.</p>
+
+            <div class="grid grid-3">
+              <div>
+                <label>Eye Opening (E)</label>
+                <select id="gcsEye">
+                  <option value="">Select</option>
+                  <option value="4">4 - Spontaneous</option>
+                  <option value="3">3 - To Speech</option>
+                  <option value="2">2 - To Pain</option>
+                  <option value="1">1 - None</option>
+                </select>
+              </div>
+
+              <div>
+                <label>Verbal Response (V)</label>
+                <select id="gcsVerbal">
+                  <option value="">Select</option>
+                  <option value="5">5 - Oriented</option>
+                  <option value="4">4 - Confused</option>
+                  <option value="3">3 - Inappropriate Words</option>
+                  <option value="2">2 - Incomprehensible Sounds</option>
+                  <option value="1">1 - None</option>
+                </select>
+              </div>
+
+              <div>
+                <label>Motor Response (M)</label>
+                <select id="gcsMotor">
+                  <option value="">Select</option>
+                  <option value="6">6 - Obeys Commands</option>
+                  <option value="5">5 - Localizes Pain</option>
+                  <option value="4">4 - Withdraws from Pain</option>
+                  <option value="3">3 - Abnormal Flexion</option>
+                  <option value="2">2 - Abnormal Extension</option>
+                  <option value="1">1 - None</option>
+                </select>
+              </div>
+
+              <div>
+                <label>Total GCS</label>
+                <input id="gcsTotal" type="text" readonly>
+              </div>
+
+              <div>
+                <label>Pain Scale Type</label>
+                <input id="painScaleType" type="text" readonly>
+              </div>
+
+              <div id="adultPainWrap">
+                <label>Adult Numeric Pain Scale</label>
+                <select id="adultPainScale">
+                  <option value="">Select</option>
+                  <option>0 - No Pain</option>
+                  <option>1</option>
+                  <option>2</option>
+                  <option>3</option>
+                  <option>4</option>
+                  <option>5</option>
+                  <option>6</option>
+                  <option>7</option>
+                  <option>8</option>
+                  <option>9</option>
+                  <option>10 - Worst Pain</option>
+                </select>
+              </div>
+
+              <div id="pediaPainWrap" class="hidden">
+                <label>Wong-Baker FACES Pain Scale</label>
+                <select id="pediaPainScale">
+                  <option value="">Select</option>
+                  <option>😀 0 - No Hurt</option>
+                  <option>🙂 2 - Hurts Little Bit</option>
+                  <option>😐 4 - Hurts Little More</option>
+                  <option>😣 6 - Hurts Even More</option>
+                  <option>😭 8 - Hurts Whole Lot</option>
+                  <option>🤯 10 - Hurts Worst</option>
+                </select>
+              </div>
+            </div>
+
+<div class="grid grid-2">
+              <div><label>General Appearance</label><textarea id="httGeneral"></textarea></div>
+              <div><label>Neurologic / Mental Status</label><textarea id="httNeuro"></textarea></div>
+              <div><label>HEENT</label><textarea id="httHeent"></textarea></div>
+              <div><label>Respiratory</label><textarea id="httResp"></textarea></div>
+              <div><label>Cardiovascular</label><textarea id="httCardio"></textarea></div>
+              <div><label>Gastrointestinal</label><textarea id="httGi"></textarea></div>
+              <div><label>Genitourinary</label><textarea id="httGu"></textarea></div>
+              <div><label>Musculoskeletal</label><textarea id="httMs"></textarea></div>
+              <div><label>Skin / Integumentary</label><textarea id="httSkin"></textarea></div>
+              <div><label>Lines / Tubes / Drains / Devices</label><textarea id="httLines"></textarea></div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <button class="btn-primary" id="saveHeadToToeBtn">Save Head-to-Toe Assessment</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="vitalsPage" class="page">
+          <div class="card">
+            <h2>Vital Signs Record</h2>
+            <p class="muted">Out-of-range values are highlighted in red based on age group.</p>
+
+            <div class="grid grid-4">
+              <div><label>Date</label><input id="vsDate" type="date"></div>
+              <div><label>Time Taken</label><input id="vsTime" type="time"></div>
+              <div>
+                <label>Shift</label>
+                <select id="vsShift">
+                  <option value="">Select</option>
+                  <option>6-2</option>
+                  <option>2-10</option>
+                  <option>10-6</option>
+                </select>
+              </div>
+              <div><label>Temperature (°C)</label><input id="vsTemp" type="number" step="0.1"></div>
+              <div><label>Pulse / HR</label><input id="vsPulse" type="number"></div>
+              <div><label>Respiratory Rate</label><input id="vsResp" type="number"></div>
+              <div><label>Blood Pressure</label><input id="vsBP" type="text"></div>
+              <div><label>O2 Saturation (%)</label><input id="vsO2" type="number"></div>
+              <div>
+                <label>LOC</label>
+                <select id="vsLOC">
+                  <option value="">Select</option>
+                  <option>Alert</option>
+                  <option>Drowsy</option>
+                  <option>Lethargic</option>
+                  <option>Obtunded</option>
+                  <option>Stuporous</option>
+                  <option>Comatose</option>
+                  <option>GCS Monitoring</option>
+                </select>
+              </div>
+              <div><label>Nurse Who Took the V/S</label><input id="vsNurse" type="text" ></div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <button class="btn-primary" id="addVitalsBtn">Add Vital Signs Entry</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Vital Signs Entries</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Shift</th>
+                    <th>Temp</th>
+                    <th>Pulse</th>
+                    <th>Resp</th>
+                    <th>BP</th>
+                    <th>O2 Sat</th>
+                    <th>LOC</th>
+                    <th>Nurse</th>
+                    <th>Assessment</th>
+                  </tr>
+                </thead>
+                <tbody id="vitalsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Vital Signs Graphic Chart</h3>
+            <p class="muted">Black = Temperature | Red = HR | BP shown below</p>
+            <div style="overflow:auto;">
+              <canvas id="vsChartCanvas" width="1100" height="520" style="width:100%; max-width:1100px; background:#fffdf5; border:1px solid #d7dee8; border-radius:12px;"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section id="ioPage" class="page">
+          <div class="card">
+            <h2>I &amp; O Sheet</h2>
+
+            <div class="grid grid-4">
+              <div><label>Date</label><input id="ioDate" type="date"></div>
+              <div><label>Time</label><input id="ioTime" type="time"></div>
+              <div>
+                <label>Shift</label>
+                <select id="ioShift">
+                  <option value="">Select</option>
+                  <option>6-2</option>
+                  <option>2-10</option>
+                  <option>10-6</option>
+                </select>
+              </div>
+              <div>
+                <label>Route</label>
+                <select id="ioRoute">
+                  <option value="">Select</option>
+                  <option>PO</option>
+                  <option>IVF</option>
+                  <option>PEG TUBE</option>
+                  <option>JT</option>
+                  <option>NGT</option>
+                  <option>TPN</option>
+                  <option>MEDS</option>
+                  <option>Others</option>
+                </select>
+              </div>
+
+              <div><label>Input Amount (mL)</label><input id="ioInput" type="number" value="0"></div>
+              <div><label>Urine (mL)</label><input id="ioUrine" type="number" value="0"></div>
+              <div><label>BM Count</label><input id="ioBm" type="number" min="0" value="0" placeholder="0 if none, 1 if with BM"></div>
+              <div><label>Drainage (mL)</label><input id="ioDrainage" type="number" value="0"></div>
+              <div><label>Vomit (mL)</label><input id="ioVomit" type="number" value="0"></div>
+              <div style="grid-column:span 3;">
+                <label>Remarks</label>
+                <input id="ioRemarks" type="text">
+              </div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <button class="btn-primary" id="addIoBtn">Add I &amp; O Entry</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>I &amp; O Entries</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Shift</th>
+                    <th>Route</th>
+                    <th>Input</th>
+                    <th>Urine</th>
+                    <th>BM</th>
+                    <th>Drainage</th>
+                    <th>Vomit</th>
+                    <th>Total Output (mL; BM excluded)</th>
+                    <th>Net I&amp;O</th>
+                    <th>Remarks</th>
+                  </tr>
+                </thead>
+                <tbody id="ioTableBody"></tbody>
+              </table>
+            </div>
+
+            <div id="ioTotalsBox" class="summary-box" style="margin-top:14px;">
+              Total Input: 0 mL | Total Output: 0 mL | BM: x 0 | Net I&amp;O: 0 mL
+            </div>
+          </div>
+        </section>
+
+        <section id="doctorsOrderPage" class="page">
+          <div class="card">
+            <h2>Doctor’s Order Sheet</h2>
+
+            <div class="grid grid-3">
+              <div><label>Date</label><input id="docOrderDate" type="date"></div>
+              <div><label>Time</label><input id="docOrderTime" type="time"></div>
+              <div><label>Ordering Physician</label><input id="docOrderPhysician" type="text"></div>
+            </div>
+
+            <div style="margin-top:12px;">
+              <label>Doctor’s Order</label>
+              <textarea id="docOrderText"></textarea>
+            </div>
+
+            <div class="grid grid-2" style="margin-top:12px;">
+              <div>
+                <label>Status</label>
+                <select id="docOrderStatus">
+                  <option>Pending</option>
+                  <option>Done</option>
+                </select>
+              </div>
+              <div id="docOrderNurseWrap" class="hidden">
+                <label>Nurse Name</label>
+                <input id="docOrderNurse" type="text">
+              </div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <button class="btn-primary" id="addDocOrderBtn">Add Doctor’s Order</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Doctor’s Orders</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Physician</th>
+                    <th>Order</th>
+                    <th>Status</th>
+                    <th>Nurse</th>
+                  </tr>
+                </thead>
+                <tbody id="docOrderTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="ivPage" class="page">
+          <div class="card">
+            <h2>IV Sheet / IV Fluids Menu</h2>
+
+            <div class="grid grid-4">
+              <div><label>Date</label><input id="ivDate" type="date"></div>
+              <div><label>Time Started</label><input id="ivTime" type="time"></div>
+              <div>
+                <label>IV Fluid</label>
+                <select id="ivFluid">
+                  <option value="">Select</option>
+                  <option>PNSS</option>
+                  <option>D5LR</option>
+                  <option>D5NSS</option>
+                  <option>Lactated Ringer's</option>
+                  <option>D5W</option>
+                  <option>PLR</option>
+                  <option>Others</option>
+                </select>
+              </div>
+              <div><label>Volume (mL)</label><input id="ivVolume" type="number"></div>
+              <div><label>Rate (mL/hr)</label><input id="ivRate" type="number"></div>
+              <div><label>To Run For (Hours)</label><input id="ivRunHours" type="number" step="0.1"></div>
+              <div>
+                <label>Drop Factor</label>
+                <select id="ivDropFactor">
+                  <option value="">Select</option>
+                  <option value="10">10 gtts/mL</option>
+                  <option value="15">15 gtts/mL</option>
+                  <option value="20">20 gtts/mL</option>
+                  <option value="60">60 gtts/mL</option>
+                </select>
+              </div>
+              <div><label>Computed Drop Rate</label><input id="ivDropRate" type="text" readonly ></div>
+              <div><label>Estimated End Time</label><input id="ivEstimatedEnd" type="datetime-local"></div>
+              <div>
+                <label>Site</label>
+                <select id="ivSite">
+                  <option value="">Select IV Site</option>
+                  <option>Left Hand</option>
+                  <option>Right Hand</option>
+                  <option>Left Forearm</option>
+                  <option>Right Forearm</option>
+                  <option>Left Antecubital</option>
+                  <option>Right Antecubital</option>
+                  <option>Left Foot</option>
+                  <option>Right Foot</option>
+                  <option>Others</option>
+                </select>
+              </div>
+              <div><label>Patency / Remarks</label><input id="ivRemarks" type="text"></div>
+              <div><label>Nurse</label><input id="ivNurse" type="text"></div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <button class="btn-primary" id="addIvBtn">Add IV Entry</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>IV Entries</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Fluid</th>
+                    <th>Volume</th>
+                    <th>Rate</th>
+                    <th>Run For</th>
+                    <th>Drop Factor</th>
+                    <th>Drop Rate</th>
+                    <th>Estimated End Time</th>
+                    <th>Site</th>
+                    <th>Remarks</th>
+                    <th>Nurse</th>
+                    <th>Done?</th>
+                    <th>Actual Time Ended</th>
+                  </tr>
+                </thead>
+                <tbody id="ivTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="medPage" class="page">
+          <div class="card">
+            <h2>Medication Sheet</h2>
+
+            <div class="grid grid-4">
+              <div><label>Date</label><input id="medDate" type="date"></div>
+              <div>
+                <label>Frequency</label>
+                <select id="medFrequency">
+                  <option value="">Select</option>
+                  <option value="OD - 8 AM">OD - 8 AM</option>
+                  <option value="BID - 8 AM, 6 PM">BID - 8 AM, 6 PM</option>
+                  <option value="TID - 8 AM, 1 PM, 6 PM">TID - 8 AM, 1 PM, 6 PM</option>
+                  <option value="QID - 8 AM, 12 PM, 4 PM, 8 PM">QID - 8 AM, 12 PM, 4 PM, 8 PM</option>
+                  <option value="STAT">STAT</option>
+                  <option value="PRN">PRN</option>
+                  <option value="Others">Others</option>
+                </select>
+              </div>
+              <div>
+                <label>Scheduled Time Given</label>
+                <select id="medTime">
+                  <option value="">Select frequency first</option>
+                </select>
+              </div>
+              <div><label>Medication Name</label><input id="medName" type="text"></div>
+              <div>
+                <label>Route</label>
+                <select id="medRoute">
+                  <option value="">Select</option>
+                  <option>PO</option>
+                  <option>IV</option>
+                  <option>IM</option>
+                  <option>SC</option>
+                  <option>Inhalation</option>
+                  <option>Topical</option>
+                  <option>Others</option>
+                </select>
+              </div>
+              <div><label>Dosage</label><input id="medDose" type="text"></div>
+              <div>
+                <label>Type</label>
+                <select id="medType">
+                  <option value="">Select</option>
+                  <option>Routine</option>
+                  <option>PRN</option>
+                  <option>STAT</option>
+                </select>
+              </div>
+              <div>
+                <label>Given?</label>
+                <select id="medGiven">
+                  <option value="">Select</option>
+                  <option>Yes</option>
+                  <option>No</option>
+                </select>
+              </div>
+              <div id="medNurseWrap" class="hidden">
+                <label>Nurse Name</label>
+                <input id="medNurse" type="text">
+              </div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <button class="btn-primary" id="addMedBtn">Add Medication</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Medication Entries</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Scheduled Time Given</th>
+                    <th>Medication</th>
+                    <th>Route</th>
+                    <th>Dose</th>
+                    <th>Frequency</th>
+                    <th>Type</th>
+                    <th>Given</th>
+                    <th>Nurse</th>
+                  </tr>
+                </thead>
+                <tbody id="medTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="labPage" class="page">
+          <div class="card">
+            <h2>Laboratory Sheet</h2>
+
+            <div class="grid grid-4">
+              <div><label>Date</label><input id="labDate" type="date"></div>
+              <div><label>Time</label><input id="labTime" type="time"></div>
+              <div>
+                <label>Lab Type</label>
+                <select id="labType">
+                  <option value="">Select</option>
+                  <option>CBC</option>
+                  <option>Urinalysis</option>
+                  <option>CBG</option>
+                  <option>Fecalysis</option>
+                </select>
+              </div>
+              <div>
+                <label>Status</label>
+                <select id="labStatus">
+                  <option>Pending</option>
+                  <option>Done</option>
+                  <option>Results Received</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <button class="btn-primary" id="addLabBtn">Add Laboratory Entry</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Laboratory Entries</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Lab Type</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="labTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="fdarPage" class="page">
+          <div class="card">
+            <h2>FDAR Notes</h2>
+
+            <div class="grid grid-3">
+              <div><label>Date</label><input id="fdarDate" type="date"></div>
+              <div><label>Time</label><input id="fdarTime" type="time"></div>
+              <div><label>Documented By</label><input id="fdarAuthor" type="text"></div>
+            </div>
+
+            <div class="grid grid-2" style="margin-top:12px;">
+              <div><label>F - Focus</label><textarea id="fdarFocus"></textarea></div>
+              <div><label>D - Data</label><textarea id="fdarData"></textarea></div>
+              <div><label>A - Action</label><textarea id="fdarAction"></textarea></div>
+              <div><label>R - Response</label><textarea id="fdarResponse"></textarea></div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <button class="btn-primary" id="addFdarBtn">Add FDAR Note</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>FDAR Entries</h3>
+            <div id="fdarList"></div>
+          </div>
+        </section>
+
+        <section id="printablePage" class="page">
+          <div class="card">
+            <h2>Printable Patient Chart View</h2>
+            <p class="muted">Review the chart below, then click Print Patient Chart.</p>
+            <div id="printableChart" class="print-sheet"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    const STORAGE_KEY = "msh_his_multi_patient_v6";
+    const SESSION_KEY = "msh_his_session";
+    const PRIVACY_KEY = "msh_his_privacy_skip";
+
+    const DEMO_USERNAME = "admin";
+    const DEMO_PASSWORD = "MSH0823";
+
+    const brgyMap = {
+      "Imus": ["Alapan I-A","Alapan I-B","Anabu I-A","Anabu I-B","Anabu I-C","Anabu I-D","Bucandala I","Bucandala II","Carsadang Bago I","Malagasang I-A","Malagasang I-B","Medicion I-A","Medicion I-B","Poblacion I-A","Poblacion II-A"],
+      "Bacoor": ["Alima","Aniban I","Aniban II","Banalo","Bayanan","Habay I","Habay II","Kaingen","Mambog I","Mambog II","Molino I","Molino II","Niog I","Niog II","Talaba I","Zapote I"],
+      "Dasmariñas": ["Burol I","Burol II","Burol III","Datu Esmael","Emmanuel Bergado I","Langkaan I","Langkaan II","Paliparan I","Paliparan II","Sabang","Salawag","San Agustin I","San Dionisio","Zone I"],
+      "General Trias": ["Bagumbayan","Biclatan","Buenavista I","Corregidor","Dulong Bayan","Gov. Ferrer","Javalera","Manggahan","Pasong Camachile I","Pinagtipunan"],
+      "Kawit": ["Balsahan-Bisita","Batong Dalig","Binakayan-Aplaya","Binakayan-Kanluran","Gahak","Kaingen","Marulas","Pulvorista","Tabon I","Wakas I"],
+      "Noveleta": ["Magdiwang","Poblacion","Salcedo I","San Antonio I","San Juan I","San Rafael I"],
+      "Rosario": ["Bagbag I","Kanluran","Ligtong I","Sapa I","Silangan I","Tejeros Convention"],
+      "Tanza": ["Amaya I","Bagtas","Biwas","Capipisa","Daang Amaya I","Julugan I","Mulawin","Paradahan I","Poblacion I","Sahud Ulan"],
+      "Trece Martires": ["Aguado","Cabezas","De Ocampo","Gregorio","Inocencio","Lapidario","Osorio","Perez","San Agustin","Talambo"]
+    };
+
+    const emptyPatientRecord = () => ({
+      id: cryptoRandom(),
+      patient: {},
+      headToToe: {},
+      vitals: [],
+      iv: [],
+      medications: [],
+      doctorsOrders: [],
+      fdarNotes: [],
+      labs: [],
+      io: []
+    });
+
+    const defaultState = {
+      patients: [],
+      currentPatientId: null
+    };
+
+    function cryptoRandom(){
+      return "p_" + Math.random().toString(36).slice(2,10) + Date.now().toString(36);
+    }
+
+    function generateSixDigitHospitalNumber(){
+      const existing = new Set((state?.patients || [])
+        .map(rec => rec?.patient?.hospitalNumber)
+        .filter(Boolean));
+
+      let number = "";
+      do{
+        number = String(Math.floor(100000 + Math.random() * 900000));
+      }while(existing.has(number));
+
+      return number;
+    }
+
+    function createNewPatientRecordWithoutRender(){
+      const rec = emptyPatientRecord();
+      rec.patient.hospitalNumber = generateSixDigitHospitalNumber();
+      state.patients.unshift(rec);
+      state.currentPatientId = rec.id;
+      return rec;
+    }
+
+    function escapeHtml(str){
+      if(str === null || str === undefined) return "";
+      return String(str)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function loadState(){
+      try{
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return saved || structuredClone(defaultState);
+      }catch{
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function getCurrentRecord(){
+      return state.patients.find(p => p.id === state.currentPatientId) || null;
+    }
+
+    function setCurrentRecord(id){
+      state.currentPatientId = id;
+      saveState();
+    }
+
+    function createNewPatientRecord(){
+      createNewPatientRecordWithoutRender();
+      saveState();
+      alert("New patient record created. A 6-digit hospital number was generated automatically.");
+    }
+
+    function deletePatientRecord(id){
+      const rec = state.patients.find(p => p.id === id);
+      const name = rec?.patient?.patientName || "this patient";
+      const ok = confirm(`Remove ${name}?`);
+      if(!ok) return;
+
+      state.patients = state.patients.filter(p => p.id !== id);
+
+      if(state.currentPatientId === id){
+        state.currentPatientId = state.patients.length ? state.patients[0].id : null;
+      }
+
+      saveState();
+      alert("Patient removed.");
+    }
+
+    function resetAll(){
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(PRIVACY_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+      location.reload();
+    }
+
+    function sortByLatest(items){
+      return [...items].sort((a, b) => {
+        const aDate = new Date(`${a.date || ""}T${a.time || "00:00"}`);
+        const bDate = new Date(`${b.date || ""}T${b.time || "00:00"}`);
+        return bDate - aDate;
+      });
+    }
+
+    const state = loadState();
+
+    const loginScreen = document.getElementById("loginScreen");
+    const appShell = document.getElementById("appShell");
+    const privacyModal = document.getElementById("privacyModal");
+
+    function showLogin(){
+      loginScreen.classList.remove("hidden");
+      appShell.classList.add("hidden");
+    }
+
+    function showApp(){
+      loginScreen.classList.add("hidden");
+      appShell.classList.remove("hidden");
+    }
+
+    function initAuth(){
+      const active = sessionStorage.getItem(SESSION_KEY) === "active";
+      if(active){
+        showApp();
+        privacyModal.classList.remove("hidden");
+      }else{
+        showLogin();
+      }
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value.trim();
+      if(u === DEMO_USERNAME && p === DEMO_PASSWORD){
+        sessionStorage.setItem(SESSION_KEY, "active");
+        showApp();
+        privacyModal.classList.remove("hidden");
+        document.getElementById("loginDeniedMessage").textContent = "";
+        renderAll();
+      }else{
+        document.getElementById("loginDeniedMessage").textContent = "Access Denied: Incorrect username or password.";
+      }
+    });
+
+    document.getElementById("loginUser").addEventListener("keydown", e => {
+      if(e.key === "Enter") document.getElementById("loginBtn").click();
+    });
+    document.getElementById("loginPass").addEventListener("keydown", e => {
+      if(e.key === "Enter") document.getElementById("loginBtn").click();
+    });
+
+    document.getElementById("resetAllBtn").addEventListener("click", resetAll);
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      sessionStorage.removeItem(SESSION_KEY);
+      location.reload();
+    });
+
+    document.getElementById("agreePrivacyBtn").addEventListener("click", () => {
+      privacyModal.classList.add("hidden");
+    });
+
+    document.getElementById("declinePrivacyBtn").addEventListener("click", () => {
+      sessionStorage.removeItem(SESSION_KEY);
+      alert("You must agree to continue.");
+      location.reload();
+    });
+
+    document.getElementById("newPatientBtn").addEventListener("click", () => {
+      createNewPatientRecord();
+      showPage("demographicPage");
+    });
+
+    document.getElementById("printChartBtn").addEventListener("click", () => {
+      showPage("printablePage");
+      window.print();
+    });
+
+    function calculateAgeYMD(birthdayStr){
+      if(!birthdayStr) return "";
+      const birth = new Date(birthdayStr);
+      const now = new Date();
+      if(Number.isNaN(birth.getTime())) return "";
+      let years = now.getFullYear() - birth.getFullYear();
+      let months = now.getMonth() - birth.getMonth();
+      let days = now.getDate() - birth.getDate();
+
+      if(days < 0){
+        months--;
+        const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+        days += prevMonthDays;
+      }
+      if(months < 0){
+        years--;
+        months += 12;
+      }
+      return `${years}Y ${months}M ${days}D`;
+    }
+
+    function getAgeInYears(birthdayStr){
+      if(!birthdayStr) return null;
+      const birth = new Date(birthdayStr);
+      const now = new Date();
+      let age = now.getFullYear() - birth.getFullYear();
+      const m = now.getMonth() - birth.getMonth();
+      if(m < 0 || (m === 0 && now.getDate() < birth.getDate())) age--;
+      return age;
+    }
+
+    function getAgeGroup(age){
+      if(age === null || age < 0) return "adult";
+      if(age < 1) return "infant";
+      if(age <= 3) return "toddler";
+      if(age <= 12) return "child";
+      if(age <= 17) return "adolescent";
+      return "adult";
+    }
+
+    function getVitalRanges(ageGroup){
+      const ranges = {
+        infant:{ temp:[36.5,37.5], pulse:[100,160], resp:[30,60], o2:[95,100], systolic:[70,100], diastolic:[50,65] },
+        toddler:{ temp:[36.5,37.5], pulse:[90,140], resp:[24,40], o2:[95,100], systolic:[80,110], diastolic:[50,80] },
+        child:{ temp:[36.0,37.5], pulse:[70,120], resp:[18,30], o2:[95,100], systolic:[90,120], diastolic:[55,80] },
+        adolescent:{ temp:[36.0,37.5], pulse:[60,100], resp:[12,20], o2:[95,100], systolic:[90,120], diastolic:[60,80] },
+        adult:{ temp:[36.0,37.5], pulse:[60,100], resp:[12,20], o2:[95,100], systolic:[90,120], diastolic:[60,80] }
+      };
+      return ranges[ageGroup] || ranges.adult;
+    }
+
+    function parseBP(bp){
+      const m = String(bp).match(/^(\d{2,3})\s*\/\s*(\d{2,3})$/);
+      if(!m) return null;
+      return {sys:Number(m[1]), dia:Number(m[2])};
+    }
+
+    function assessVitals(entry, rec){
+      const age = getAgeInYears(rec?.patient?.birthday);
+      const group = getAgeGroup(age);
+      const r = getVitalRanges(group);
+
+      const temp = Number(entry.temp);
+      const pulse = Number(entry.pulse);
+      const resp = Number(entry.resp);
+      const o2 = Number(entry.o2);
+      const bp = parseBP(entry.bp);
+
+      const flags = {
+        temp: !Number.isNaN(temp) && (temp < r.temp[0] || temp > r.temp[1]),
+        pulse: !Number.isNaN(pulse) && (pulse < r.pulse[0] || pulse > r.pulse[1]),
+        resp: !Number.isNaN(resp) && (resp < r.resp[0] || resp > r.resp[1]),
+        o2: !Number.isNaN(o2) && (o2 < r.o2[0] || o2 > r.o2[1]),
+        bp: bp ? (bp.sys < r.systolic[0] || bp.sys > r.systolic[1] || bp.dia < r.diastolic[0] || bp.dia > r.diastolic[1]) : false
+      };
+
+      const abnormal = Object.values(flags).some(Boolean);
+      return {
+        flags,
+        summary: abnormal ? "Abnormal / Needs review" : "Within expected range"
+      };
+    }
+
+    function populateBarangays(muni, selected=""){
+      const brgy = document.getElementById("barangay");
+      brgy.innerHTML = "";
+      let list = [];
+      if(muni === "Other") list = ["Other"];
+      else if(brgyMap[muni]) list = brgyMap[muni];
+
+      if(list.length === 0){
+        brgy.innerHTML = `<option value="">Select municipality first</option>`;
+        return;
+      }
+      brgy.innerHTML = `<option value="">Select</option>` + list.map(x => `<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join("");
+      if(selected) brgy.value = selected;
+    }
+
+    function val(id){
+      return document.getElementById(id).value.trim();
+    }
+
+    function setVal(id, value){
+      const el = document.getElementById(id);
+      if(el) el.value = value || "";
+    }
+
+    function setChecked(id, checked){
+      const el = document.getElementById(id);
+      if(el) el.checked = !!checked;
+    }
+
+    function showPage(pageId){
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll("#menu button").forEach(b => b.classList.remove("active"));
+      document.getElementById(pageId).classList.add("active");
+      const menuBtn = [...document.querySelectorAll("#menu button")].find(b => b.dataset.page === pageId);
+      if(menuBtn) menuBtn.classList.add("active");
+      if(pageId === "printablePage") renderPrintableChart();
+      if(pageId === "vitalsPage") drawVitalSignsChart();
+      if(pageId === "headToToePage") updatePainScaleVisibility();
+    }
+
+    document.querySelectorAll("#menu button").forEach(btn => {
+      btn.addEventListener("click", () => showPage(btn.dataset.page));
+    });
+
+    document.getElementById("municipality").addEventListener("change", (e) => {
+      populateBarangays(e.target.value);
+    });
+
+    document.getElementById("birthday").addEventListener("change", (e) => {
+      document.getElementById("ageDisplay").value = calculateAgeYMD(e.target.value);
+    });
+
+
+    function getPainScaleType(){
+      const rec = getCurrentRecord();
+      const age = getAgeInYears(rec?.patient?.birthday);
+      if(age !== null && age < 13){
+        return "Wong-Baker FACES Pain Scale";
+      }
+      return "Adult Numeric Pain Scale";
+    }
+
+    function updatePainScaleVisibility(){
+      const type = getPainScaleType();
+      const painType = document.getElementById("painScaleType");
+      const adultWrap = document.getElementById("adultPainWrap");
+      const pediaWrap = document.getElementById("pediaPainWrap");
+
+      if(painType) painType.value = type;
+
+      if(adultWrap && pediaWrap){
+        if(type === "Wong-Baker FACES Pain Scale"){
+          adultWrap.classList.add("hidden");
+          pediaWrap.classList.remove("hidden");
+        }else{
+          adultWrap.classList.remove("hidden");
+          pediaWrap.classList.add("hidden");
+        }
+      }
+    }
+
+    function computeGCS(){
+      const e = Number(document.getElementById("gcsEye")?.value || 0);
+      const v = Number(document.getElementById("gcsVerbal")?.value || 0);
+      const m = Number(document.getElementById("gcsMotor")?.value || 0);
+      const total = e + v + m;
+      const gcsTotal = document.getElementById("gcsTotal");
+      if(gcsTotal){
+        gcsTotal.value = total ? `E${e || 0} V${v || 0} M${m || 0} = ${total}` : "";
+      }
+    }
+
+    function getSelectedPainScore(){
+      const type = getPainScaleType();
+      if(type === "Wong-Baker FACES Pain Scale"){
+        return document.getElementById("pediaPainScale")?.value || "";
+      }
+      return document.getElementById("adultPainScale")?.value || "";
+    }
+
+
+    ["gcsEye","gcsVerbal","gcsMotor"].forEach(id => {
+      const el = document.getElementById(id);
+      if(el) el.addEventListener("change", computeGCS);
+    });
+
+    function buildPatientSummaryHtml(rec){
+      if(!rec || !rec.patient.patientName){
+        return `
+          <h3>Current Patient Summary</h3>
+          <div class="muted">No patient selected yet.</div>
+        `;
+      }
+
+      const p = rec.patient;
+      const addr = [p.streetAddress, p.barangay, p.municipality].filter(Boolean).join(", ");
+      const tagList = [];
+      if(p.tags?.fallRisk) tagList.push("Risk for Fall");
+      if(p.tags?.psychiatric) tagList.push("Psychiatric Patient");
+      if(p.tags?.closeMonitoring) tagList.push("Close Monitoring");
+      if(p.tags?.isolation) tagList.push("Isolation");
+      if(p.tags?.seizure) tagList.push("Seizure Precaution");
+      if(p.tags?.aspiration) tagList.push("Aspiration Precaution");
+      if(p.tags?.bleeding) tagList.push("Bleeding Precaution");
+      if(p.tags?.otherToggle && p.tags?.otherText) tagList.push(p.tags.otherText);
+
+      return `
+        <h3>Current Patient Summary</h3>
+        <div class="patient-banner-grid">
+          <div class="patient-banner-item"><b>Name</b>${escapeHtml(p.patientName || "")}</div>
+          <div class="patient-banner-item"><b>Hospital No.</b>${escapeHtml(p.hospitalNumber || "")}</div>
+          <div class="patient-banner-item"><b>Ward / Bed #</b>${escapeHtml([p.wardNumber, p.bedNumber].filter(Boolean).join(" / "))}</div>
+          <div class="patient-banner-item"><b>Age / Sex</b>${escapeHtml(p.ageDisplay || "")}${p.sex ? " / " + escapeHtml(p.sex) : ""}</div>
+          <div class="patient-banner-item"><b>Category</b>${escapeHtml(p.patientCategory || "")}</div>
+          <div class="patient-banner-item"><b>Blood Type</b>${escapeHtml(p.bloodType || "")}</div>
+          <div class="patient-banner-item"><b>Attending Physician</b>${escapeHtml(p.attendingPhysician || "")}</div>
+
+          <div class="patient-banner-item"><b>Diagnosis</b>${escapeHtml(p.admittingDiagnosis || "")}</div>
+          <div class="patient-banner-item"><b>Other Dx</b>${escapeHtml(p.otherDiagnoses || "")}</div>
+          <div class="patient-banner-item"><b>Diet</b>${escapeHtml(p.diet || "")}</div>
+          <div class="patient-banner-item"><b>Allergies</b>${escapeHtml(p.allergies || "")}</div>
+
+          <div class="patient-banner-item"><b>Reaction</b>${escapeHtml(p.allergyReaction || "")}</div>
+          <div class="patient-banner-item"><b>Chief Complaint</b>${escapeHtml(p.cc || "")}</div>
+          <div class="patient-banner-item"><b>Emergency Contact</b>${escapeHtml(p.emergencyContact || "")}</div>
+          <div class="patient-banner-item"><b>Admission</b>${escapeHtml(p.admissionDateTime || "")}</div>
+          <div class="patient-banner-item"><b>GCS</b>${escapeHtml(rec.headToToe?.gcsTotal || "")}</div>
+          <div class="patient-banner-item"><b>Pain Scale</b>${escapeHtml((rec.headToToe?.painScaleType || "") + (rec.headToToe?.painScore ? " - " + rec.headToToe.painScore : ""))}</div>
+
+          <div class="patient-banner-item" style="grid-column: span 4;"><b>Address</b>${escapeHtml(addr || "")}</div>
+          <div class="patient-banner-item" style="grid-column: span 4;"><b>Tags / Precautions</b>${escapeHtml(tagList.join(", ") || "None")}</div>
+        </div>
+      `;
+    }
+
+    function renderDashboard(){
+      const rec = getCurrentRecord();
+      document.getElementById("metricPatients").textContent = state.patients.length;
+      document.getElementById("metricVitals").textContent = rec ? rec.vitals.length : 0;
+      document.getElementById("metricMeds").textContent = rec ? rec.medications.length : 0;
+      document.getElementById("metricNotes").textContent = rec ? rec.fdarNotes.length : 0;
+
+      const summary = document.getElementById("patientSummary");
+      const flagsWrap = document.getElementById("dashboardFlags");
+
+      if(!rec || !rec.patient.patientName){
+        summary.innerHTML = "No patient selected yet.";
+        flagsWrap.innerHTML = `<span class="flag">No tags yet</span>`;
+        return;
+      }
+
+      const p = rec.patient;
+      const addr = [p.streetAddress, p.barangay, p.municipality].filter(Boolean).join(", ");
+      summary.innerHTML = `
+        <b>${escapeHtml(p.patientName)}</b><br>
+        Age: ${escapeHtml(p.ageDisplay || "")} | Sex: ${escapeHtml(p.sex || "")} | Category: ${escapeHtml(p.patientCategory || "")} | Religion: ${escapeHtml(p.religion || "")} | Blood Type: ${escapeHtml(p.bloodType || "")}<br>
+        Hospital No.: ${escapeHtml(p.hospitalNumber || "")}<br>
+        Ward: ${escapeHtml(p.wardNumber || "")} | Bed #: ${escapeHtml(p.bedNumber || "")}<br>
+        Attending Physician: ${escapeHtml(p.attendingPhysician || "")}<br>
+        Address: ${escapeHtml(addr)}<br>
+        CC: ${escapeHtml(p.cc || "")}<br>
+        Admitting Diagnosis: ${escapeHtml(p.admittingDiagnosis || "")}<br>
+        Other Diagnoses: ${escapeHtml(p.otherDiagnoses || "")}<br>
+        Allergies: ${escapeHtml(p.allergies || "")}<br>
+        Reaction to Allergies: ${escapeHtml(p.allergyReaction || "")}<br>
+        Diet: ${escapeHtml(p.diet || "")}<br>
+        Emergency Contact: ${escapeHtml(p.emergencyContact || "")}<br>
+        Admission: ${escapeHtml(p.admissionDateTime || "")}
+      `;
+
+      const tags = [];
+      if(p.tags?.fallRisk) tags.push({t:"Risk for Fall", c:"warn"});
+      if(p.tags?.psychiatric) tags.push({t:"Psychiatric Patient", c:"red"});
+      if(p.tags?.closeMonitoring) tags.push({t:"Close Monitoring", c:"red"});
+      if(p.tags?.isolation) tags.push({t:"Isolation Precaution", c:"warn"});
+      if(p.tags?.seizure) tags.push({t:"Seizure Precaution", c:"warn"});
+      if(p.tags?.aspiration) tags.push({t:"Aspiration Precaution", c:"warn"});
+      if(p.tags?.bleeding) tags.push({t:"Bleeding Precaution", c:"warn"});
+      if(p.tags?.otherToggle && p.tags?.otherText) tags.push({t:p.tags.otherText, c:"green"});
+
+      flagsWrap.innerHTML = tags.length
+        ? tags.map(x => `<span class="flag ${x.c}">${escapeHtml(x.t)}</span>`).join("")
+        : `<span class="flag">No tags yet</span>`;
+    }
+
+    function renderStickyBanner(){
+      const rec = getCurrentRecord();
+      document.getElementById("stickyPatientBanner").innerHTML = buildPatientSummaryHtml(rec);
+    }
+
+    function renderDemographicInputs(){
+      const rec = getCurrentRecord();
+      const p = rec?.patient || {};
+      setVal("patientName", p.patientName);
+      setVal("birthday", p.birthday);
+      setVal("ageDisplay", p.ageDisplay);
+      setVal("sex", p.sex);
+      setVal("patientCategory", p.patientCategory);
+      setVal("religion", p.religion);
+      setVal("bloodType", p.bloodType);
+      setVal("wardNumber", p.wardNumber);
+      setVal("bedNumber", p.bedNumber);
+      if(rec && !p.hospitalNumber){
+        p.hospitalNumber = generateSixDigitHospitalNumber();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+      setVal("hospitalNumber", p.hospitalNumber);
+      setVal("attendingPhysician", p.attendingPhysician);
+      setVal("municipality", p.municipality);
+      populateBarangays(p.municipality, p.barangay);
+      setVal("streetAddress", p.streetAddress);
+      setVal("cc", p.cc);
+      setVal("admittingDiagnosis", p.admittingDiagnosis);
+      setVal("otherDiagnoses", p.otherDiagnoses);
+      setVal("allergies", p.allergies);
+      setVal("allergyReaction", p.allergyReaction);
+      setVal("diet", p.diet);
+      setVal("emergencyContact", p.emergencyContact);
+      setVal("admissionDateTime", p.admissionDateTime);
+
+      setChecked("tagFallRisk", p.tags?.fallRisk);
+      setChecked("tagPsych", p.tags?.psychiatric);
+      setChecked("tagCloseMonitoring", p.tags?.closeMonitoring);
+      setChecked("tagIsolation", p.tags?.isolation);
+      setChecked("tagSeizure", p.tags?.seizure);
+      setChecked("tagAspiration", p.tags?.aspiration);
+      setChecked("tagBleeding", p.tags?.bleeding);
+      setChecked("tagOtherPrecautionToggle", p.tags?.otherToggle);
+      setVal("tagOtherPrecautionText", p.tags?.otherText);
+    }
+
+    function renderHeadToToeInputs(){
+      const rec = getCurrentRecord();
+      const h = rec?.headToToe || {};
+
+      setVal("gcsEye", h.gcsEye);
+      setVal("gcsVerbal", h.gcsVerbal);
+      setVal("gcsMotor", h.gcsMotor);
+      setVal("gcsTotal", h.gcsTotal);
+      setVal("painScaleType", h.painScaleType);
+      setVal("adultPainScale", h.adultPainScale);
+      setVal("pediaPainScale", h.pediaPainScale);
+
+      setVal("httGeneral", h.general || h.httGeneral);
+      setVal("httNeuro", h.neuro || h.httNeuro);
+      setVal("httHeent", h.heent || h.httHeent);
+      setVal("httResp", h.resp || h.httResp);
+      setVal("httCardio", h.cardio || h.httCardio);
+      setVal("httGi", h.gi || h.httGi);
+      setVal("httGu", h.gu || h.httGu);
+      setVal("httMs", h.ms || h.httMs);
+      setVal("httSkin", h.skin || h.httSkin);
+      setVal("httLines", h.lines || h.httLines);
+
+      computeGCS();
+      updatePainScaleVisibility();
+    }
+
+    function renderVitals(){
+      const rec = getCurrentRecord();
+      const tbody = document.getElementById("vitalsTableBody");
+      tbody.innerHTML = "";
+      if(!rec) return;
+      sortByLatest(rec.vitals).forEach(v => {
+        const a = assessVitals(v, rec);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(v.date)}</td>
+          <td>${escapeHtml(v.time)}</td>
+          <td>${escapeHtml(v.shift)}</td>
+          <td class="${a.flags.temp ? 'danger' : ''}">${escapeHtml(v.temp)}</td>
+          <td class="${a.flags.pulse ? 'danger' : ''}">${escapeHtml(v.pulse)}</td>
+          <td class="${a.flags.resp ? 'danger' : ''}">${escapeHtml(v.resp)}</td>
+          <td class="${a.flags.bp ? 'danger' : ''}">${escapeHtml(v.bp)}</td>
+          <td class="${a.flags.o2 ? 'danger' : ''}">${escapeHtml(v.o2)}</td>
+          <td>${escapeHtml(v.loc || "")}</td>
+          <td>${escapeHtml(v.nurse || "")}</td>
+          <td>${a.summary.includes("Abnormal") ? '<span class="pill-danger">Abnormal / Needs review</span>' : '<span class="pill-normal">Within expected range</span>'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderIv(){
+      const rec = getCurrentRecord();
+      const tbody = document.getElementById("ivTableBody");
+      tbody.innerHTML = "";
+      if(!rec) return;
+      sortByLatest(rec.iv).forEach(x => {
+        const tr = document.createElement("tr");
+        if(x.done) tr.classList.add("completed-row");
+        tr.innerHTML = `
+          <td>${escapeHtml(x.date)}</td>
+          <td>${escapeHtml(x.time)}</td>
+          <td>${escapeHtml(x.fluid)}</td>
+          <td>${escapeHtml(x.volume)}</td>
+          <td>${escapeHtml(x.rate)}</td>
+          <td>${escapeHtml(x.runHours || "")}</td>
+          <td>${escapeHtml(x.dropFactor || "")}</td>
+          <td>${escapeHtml(x.dropRate || "")}</td>
+          <td>${escapeHtml(x.estimatedEnd || "")}</td>
+          <td>${escapeHtml(x.site)}</td>
+          <td>${escapeHtml(x.remarks)}</td>
+          <td>${escapeHtml(x.nurse)}</td>
+          <td><input type="checkbox" data-iv-id="${x.id}" ${x.done ? "checked" : ""}></td>
+          <td>${escapeHtml(x.endedAt || "")}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll("input[data-iv-id]").forEach(cb => {
+        cb.addEventListener("change", () => {
+          const recNow = getCurrentRecord();
+          const item = recNow?.iv.find(v => v.id === cb.dataset.ivId);
+          if(!item) return;
+          item.done = cb.checked;
+          item.endedAt = cb.checked ? new Date().toLocaleString() : "";
+          saveState();
+        });
+      });
+    }
+
+    function renderMeds(){
+      const rec = getCurrentRecord();
+      const tbody = document.getElementById("medTableBody");
+      tbody.innerHTML = "";
+      if(!rec) return;
+      sortByLatest(rec.medications).forEach(x => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(x.date)}</td>
+          <td>${escapeHtml(x.time)}</td>
+          <td>${escapeHtml(x.name)}</td>
+          <td>${escapeHtml(x.route)}</td>
+          <td>${escapeHtml(x.dose)}</td>
+          <td>${escapeHtml(x.frequency)}</td>
+          <td>${escapeHtml(x.type)}</td>
+          <td>${x.given === "Yes" ? '<span class="success">Given</span>' : '<span class="danger">Not Given</span>'}</td>
+          <td>${x.given === "Yes" ? escapeHtml(x.nurse || "") : ""}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderDocOrders(){
+      const rec = getCurrentRecord();
+      const tbody = document.getElementById("docOrderTableBody");
+      tbody.innerHTML = "";
+      if(!rec) return;
+      sortByLatest(rec.doctorsOrders).forEach(x => {
+        const tr = document.createElement("tr");
+        if((x.status || "Pending") === "Done") tr.classList.add("completed-row");
+        tr.innerHTML = `
+          <td>${escapeHtml(x.date)}</td>
+          <td>${escapeHtml(x.time)}</td>
+          <td>${escapeHtml(x.physician)}</td>
+          <td>${escapeHtml(x.order)}</td>
+          <td>${(x.status || "Pending") === "Done" ? '<span class="success">Done</span>' : '<span class="pill-danger">Pending</span>'}</td>
+          <td>${(x.status || "Pending") === "Done" ? escapeHtml(x.nurse || "") : ""}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderFdar(){
+      const rec = getCurrentRecord();
+      const wrap = document.getElementById("fdarList");
+      wrap.innerHTML = "";
+      if(!rec || rec.fdarNotes.length === 0){
+        wrap.innerHTML = `<p class="muted">No FDAR notes yet.</p>`;
+        return;
+      }
+      sortByLatest(rec.fdarNotes).forEach(note => {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div><b>${escapeHtml(note.date)} ${escapeHtml(note.time)}</b></div>
+            <div>${escapeHtml(note.author)}</div>
+          </div>
+          <hr>
+          <p><b>F:</b> ${escapeHtml(note.focus)}</p>
+          <p><b>D:</b> ${escapeHtml(note.data)}</p>
+          <p><b>A:</b> ${escapeHtml(note.action)}</p>
+          <p><b>R:</b> ${escapeHtml(note.response)}</p>
+        `;
+        wrap.appendChild(div);
+      });
+    }
+
+    function renderLabs(){
+      const rec = getCurrentRecord();
+      const tbody = document.getElementById("labTableBody");
+      tbody.innerHTML = "";
+      if(!rec) return;
+      sortByLatest(rec.labs).forEach(x => {
+        const tr = document.createElement("tr");
+        if(x.status === "Results Received" || x.status === "Done") tr.classList.add("completed-row");
+        tr.innerHTML = `
+          <td>${escapeHtml(x.date)}</td>
+          <td>${escapeHtml(x.time)}</td>
+          <td>${escapeHtml(x.type)}</td>
+          <td>${x.status === "Pending" ? '<span class="pill-danger">Pending</span>' : '<span class="success">' + escapeHtml(x.status || "") + '</span>'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderIO(){
+      const rec = getCurrentRecord();
+      const tbody = document.getElementById("ioTableBody");
+      tbody.innerHTML = "";
+      let totalInput = 0;
+      let totalOutput = 0;
+      if(!rec){
+        document.getElementById("ioTotalsBox").innerHTML = `Total Input: 0 mL | Total Output: 0 mL | BM: x 0 | Net I&amp;O: 0 mL`;
+        return;
+      }
+
+      sortByLatest(rec.io).forEach(x => {
+        const input = Number(x.input) || 0;
+        const urine = Number(x.urine) || 0;
+        const bm = Number(x.bm) || 0;
+        const drainage = Number(x.drainage) || 0;
+        const vomit = Number(x.vomit) || 0;
+        const output = urine + drainage + vomit;
+        const net = input - output;
+        totalInput += input;
+        totalOutput += output;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(x.date)}</td>
+          <td>${escapeHtml(x.time)}</td>
+          <td>${escapeHtml(x.shift)}</td>
+          <td>${escapeHtml(x.route)}</td>
+          <td>${input}</td>
+          <td>${urine}</td>
+          <td>BM x ${bm}</td>
+          <td>${drainage}</td>
+          <td>${vomit}</td>
+          <td>${output}</td>
+          <td class="${net < 0 ? 'danger' : ''}">${net}</td>
+          <td>${escapeHtml(x.remarks)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const netTotal = totalInput - totalOutput;
+      const totalBm = rec.io.reduce((sum, x) => sum + (Number(x.bm) || 0), 0);
+      document.getElementById("ioTotalsBox").innerHTML =
+        `Total Input: <b>${totalInput} mL</b> | Total Output: <b>${totalOutput} mL</b> <span class="muted">(BM excluded)</span> | BM: <b>x ${totalBm}</b> | Net I&amp;O: <b class="${netTotal < 0 ? 'danger' : ''}">${netTotal} mL</b>`;
+    }
+
+    function renderSearchPatients(filterText=""){
+      const tbody = document.getElementById("patientSearchResults");
+      tbody.innerHTML = "";
+
+      const q = filterText.toLowerCase().trim();
+      const selectedCategory = document.getElementById("patientCategorySearch")?.value || "All";
+      const list = state.patients.filter(rec => {
+        const name = (rec.patient?.patientName || "").toLowerCase();
+        const hosp = (rec.patient?.hospitalNumber || "").toLowerCase();
+        const category = rec.patient?.patientCategory || "";
+        const matchesText = !q || name.includes(q) || hosp.includes(q);
+        const matchesCategory = selectedCategory === "All" || category === selectedCategory;
+        return matchesText && matchesCategory;
+      });
+
+      if(list.length === 0){
+        tbody.innerHTML = `<tr><td colspan="7" class="muted">No matching patients found.</td></tr>`;
+        return;
+      }
+
+      list.forEach(rec => {
+        const p = rec.patient || {};
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(p.patientName || "(Unnamed patient)")}</td>
+          <td>${escapeHtml(p.hospitalNumber || "")}</td>
+          <td>${escapeHtml(p.ageDisplay || "")}</td>
+          <td>${escapeHtml(p.sex || "")}</td>
+          <td>${escapeHtml(p.patientCategory || "")}</td>
+          <td>${escapeHtml(p.admittingDiagnosis || "")}</td>
+          <td>
+            <div class="action-wrap">
+              <button class="btn-blue" data-select-id="${rec.id}">Select</button>
+              <button class="btn-danger" data-delete-id="${rec.id}">Remove</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll("button[data-select-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          setCurrentRecord(btn.dataset.selectId);
+          alert("Patient selected.");
+          showPage("demographicPage");
+        });
+      });
+
+      tbody.querySelectorAll("button[data-delete-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          deletePatientRecord(btn.dataset.deleteId);
+        });
+      });
+    }
+
+    function renderPrintableChart(){
+      const rec = getCurrentRecord();
+      const wrap = document.getElementById("printableChart");
+
+      if(!rec || !rec.patient.patientName){
+        wrap.innerHTML = `<h2>Printable Patient Chart</h2><p>No patient selected.</p>`;
+        return;
+      }
+
+      const p = rec.patient;
+      const addr = [p.streetAddress, p.barangay, p.municipality].filter(Boolean).join(", ");
+      const tags = [];
+      if(p.tags?.fallRisk) tags.push("Risk for Fall");
+      if(p.tags?.psychiatric) tags.push("Psychiatric Patient");
+      if(p.tags?.closeMonitoring) tags.push("Close Monitoring");
+      if(p.tags?.isolation) tags.push("Isolation Precaution");
+      if(p.tags?.seizure) tags.push("Seizure Precaution");
+      if(p.tags?.aspiration) tags.push("Aspiration Precaution");
+      if(p.tags?.bleeding) tags.push("Bleeding Precaution");
+      if(p.tags?.otherToggle && p.tags?.otherText) tags.push(p.tags.otherText);
+
+      wrap.innerHTML = `
+        <h1>Prototype Hospital Information System by MSH</h1>
+        <h2>Printable Patient Chart</h2>
+
+        <table class="print-table">
+          <tr><th>Patient Name</th><td>${escapeHtml(p.patientName || "")}</td><th>Hospital Number</th><td>${escapeHtml(p.hospitalNumber || "")}</td></tr>
+          <tr><th>Birthday</th><td>${escapeHtml(p.birthday || "")}</td><th>Age</th><td>${escapeHtml(p.ageDisplay || "")}</td></tr>
+          <tr><th>Sex</th><td>${escapeHtml(p.sex || "")}</td><th>Category</th><td>${escapeHtml(p.patientCategory || "")}</td></tr>
+          <tr><th>Ward</th><td>${escapeHtml(p.wardNumber || "")}</td><th>Bed #</th><td>${escapeHtml(p.bedNumber || "")}</td></tr>
+          <tr><th>Religion</th><td>${escapeHtml(p.religion || "")}</td><th>Blood Type</th><td>${escapeHtml(p.bloodType || "")}</td></tr>
+          <tr><th>Attending Physician</th><td>${escapeHtml(p.attendingPhysician || "")}</td><th>Diet</th><td>${escapeHtml(p.diet || "")}</td></tr>
+          <tr><th>Address</th><td colspan="3">${escapeHtml(addr)}</td></tr>
+          <tr><th>CC</th><td colspan="3">${escapeHtml(p.cc || "")}</td></tr>
+          <tr><th>Admitting Diagnosis</th><td colspan="3">${escapeHtml(p.admittingDiagnosis || "")}</td></tr>
+          <tr><th>Other Diagnoses</th><td colspan="3">${escapeHtml(p.otherDiagnoses || "")}</td></tr>
+          <tr><th>Allergies</th><td>${escapeHtml(p.allergies || "")}</td><th>Reaction to Allergies</th><td>${escapeHtml(p.allergyReaction || "")}</td></tr>
+          <tr><th>Emergency Contact</th><td colspan="3">${escapeHtml(p.emergencyContact || "")}</td></tr>
+          <tr><th>Date & Time of Admission</th><td colspan="3">${escapeHtml(p.admissionDateTime || "")}</td></tr>
+          <tr><th>Patient Tags</th><td colspan="3">${escapeHtml(tags.join(", ") || "None")}</td></tr>
+        </table>
+
+        <h3 style="margin-top:16px;">Head-to-Toe Assessment</h3>
+        <table class="print-table">
+          <colgroup>
+            <col style="width:32%">
+            <col style="width:68%">
+          </colgroup>
+          <tr><th>GCS</th><td>${escapeHtml(rec.headToToe.gcsTotal || "")}</td></tr>
+          <tr><th>Pain Scale</th><td>${escapeHtml((rec.headToToe.painScaleType || "") + (rec.headToToe.painScore ? " - " + rec.headToToe.painScore : ""))}</td></tr>
+          <tr><th>General Appearance</th><td>${escapeHtml(rec.headToToe.general || "")}</td></tr>
+          <tr><th>Neurologic / Mental Status</th><td>${escapeHtml(rec.headToToe.neuro || "")}</td></tr>
+          <tr><th>HEENT</th><td>${escapeHtml(rec.headToToe.heent || "")}</td></tr>
+          <tr><th>Respiratory</th><td>${escapeHtml(rec.headToToe.resp || "")}</td></tr>
+          <tr><th>Cardiovascular</th><td>${escapeHtml(rec.headToToe.cardio || "")}</td></tr>
+          <tr><th>Gastrointestinal</th><td>${escapeHtml(rec.headToToe.gi || "")}</td></tr>
+          <tr><th>Genitourinary</th><td>${escapeHtml(rec.headToToe.gu || "")}</td></tr>
+          <tr><th>Musculoskeletal</th><td>${escapeHtml(rec.headToToe.ms || "")}</td></tr>
+          <tr><th>Skin / Integumentary</th><td>${escapeHtml(rec.headToToe.skin || "")}</td></tr>
+          <tr><th>Lines / Tubes / Drains / Devices</th><td>${escapeHtml(rec.headToToe.lines || "")}</td></tr>
+        </table>
+
+        <h3 style="margin-top:16px;">Latest Vital Signs</h3>
+        <table class="print-table">
+          <thead>
+            <tr><th>Date</th><th>Time</th><th>Shift</th><th>Temp</th><th>Pulse</th><th>Resp</th><th>BP</th><th>O2</th><th>LOC</th><th>Nurse</th></tr>
+          </thead>
+          <tbody>
+            ${sortByLatest(rec.vitals).slice(0,10).map(v => `
+              <tr>
+                <td>${escapeHtml(v.date)}</td>
+                <td>${escapeHtml(v.time)}</td>
+                <td>${escapeHtml(v.shift)}</td>
+                <td>${escapeHtml(v.temp)}</td>
+                <td>${escapeHtml(v.pulse)}</td>
+                <td>${escapeHtml(v.resp)}</td>
+                <td>${escapeHtml(v.bp)}</td>
+                <td>${escapeHtml(v.o2)}</td>
+                <td>${escapeHtml(v.loc || "")}</td>
+                <td>${escapeHtml(v.nurse || "")}</td>
+              </tr>
+            `).join("") || `<tr><td colspan="10">No entries</td></tr>`}
+          </tbody>
+        </table>
+
+        <h3 style="margin-top:16px;">I &amp; O Summary</h3>
+        <table class="print-table">
+          <thead>
+            <tr><th>Date</th><th>Time</th><th>Shift</th><th>Route</th><th>Input</th><th>Output (mL; BM excluded)</th><th>BM</th><th>Net I&amp;O</th></tr>
+          </thead>
+          <tbody>
+            ${sortByLatest(rec.io).slice(0,15).map(i => {
+              const input = Number(i.input)||0;
+              const output = (Number(i.urine)||0)+(Number(i.drainage)||0)+(Number(i.vomit)||0);
+              const net = input-output;
+              return `
+                <tr>
+                  <td>${escapeHtml(i.date)}</td>
+                  <td>${escapeHtml(i.time)}</td>
+                  <td>${escapeHtml(i.shift)}</td>
+                  <td>${escapeHtml(i.route)}</td>
+                  <td>${input}</td>
+                  <td>${output}</td>
+                  <td>BM x ${Number(i.bm)||0}</td>
+                  <td>${net}</td>
+                </tr>
+              `;
+            }).join("") || `<tr><td colspan="8">No entries</td></tr>`}
+          </tbody>
+        </table>
+
+        <h3 style="margin-top:16px;">Doctor’s Orders</h3>
+        <table class="print-table">
+          <thead>
+            <tr><th>Date</th><th>Time</th><th>Physician</th><th>Order</th><th>Carried Out By</th></tr>
+          </thead>
+          <tbody>
+            ${sortByLatest(rec.doctorsOrders).slice(0,10).map(d => `
+              <tr>
+                <td>${escapeHtml(d.date)}</td>
+                <td>${escapeHtml(d.time)}</td>
+                <td>${escapeHtml(d.physician)}</td>
+                <td>${escapeHtml(d.order)}</td>
+                <td>${escapeHtml(d.nurse)}</td>
+              </tr>
+            `).join("") || `<tr><td colspan="4">No entries</td></tr>`}
+          </tbody>
+        </table>
+
+        <h3 style="margin-top:16px;">IV Sheet</h3>
+        <table class="print-table">
+          <thead>
+            <tr><th>Date</th><th>Time</th><th>Fluid</th><th>Volume</th><th>Rate</th><th>Drop Factor</th><th>Drop Rate</th><th>Estimated End</th><th>Site</th><th>Remarks</th><th>Nurse</th><th>Status</th><th>Ended</th></tr>
+          </thead>
+          <tbody>
+            ${sortByLatest(rec.iv).slice(0,10).map(v => `
+              <tr>
+                <td>${escapeHtml(v.date)}</td>
+                <td>${escapeHtml(v.time)}</td>
+                <td>${escapeHtml(v.fluid)}</td>
+                <td>${escapeHtml(v.volume)}</td>
+                <td>${escapeHtml(v.rate)}</td>
+                <td>${escapeHtml(v.dropFactor || "")}</td>
+                <td>${escapeHtml(v.dropRate || "")}</td>
+                <td>${escapeHtml(v.estimatedEnd || "")}</td>
+                <td>${escapeHtml(v.site)}</td>
+                <td>${escapeHtml(v.remarks)}</td>
+                <td>${escapeHtml(v.nurse || "")}</td>
+                <td>${v.done ? "Done" : "Ongoing"}</td>
+                <td>${escapeHtml(v.endedAt || "")}</td>
+              </tr>
+            `).join("") || `<tr><td colspan="13">No entries</td></tr>`}
+          </tbody>
+        </table>
+
+        <h3 style="margin-top:16px;">Medication Sheet</h3>
+        <table class="print-table">
+          <thead>
+            <tr><th>Date</th><th>Scheduled Time Given</th><th>Medication</th><th>Route</th><th>Dose</th><th>Frequency</th><th>Type</th><th>Given</th></tr>
+          </thead>
+          <tbody>
+            ${sortByLatest(rec.medications).slice(0,15).map(m => `
+              <tr>
+                <td>${escapeHtml(m.date)}</td>
+                <td>${escapeHtml(m.time)}</td>
+                <td>${escapeHtml(m.name)}</td>
+                <td>${escapeHtml(m.route)}</td>
+                <td>${escapeHtml(m.dose)}</td>
+                <td>${escapeHtml(m.frequency)}</td>
+                <td>${escapeHtml(m.type)}</td>
+                <td>${escapeHtml(m.given)}</td>
+              </tr>
+            `).join("") || `<tr><td colspan="8">No entries</td></tr>`}
+          </tbody>
+        </table>
+
+        <h3 style="margin-top:16px;">Laboratory Sheet</h3>
+        <table class="print-table">
+          <thead>
+            <tr><th>Date</th><th>Time</th><th>Type</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            ${sortByLatest(rec.labs).slice(0,10).map(l => `
+              <tr>
+                <td>${escapeHtml(l.date)}</td>
+                <td>${escapeHtml(l.time)}</td>
+                <td>${escapeHtml(l.type)}</td>
+                <td>${escapeHtml(l.status || "")}</td>
+              </tr>
+            `).join("") || `<tr><td colspan="5">No entries</td></tr>`}
+          </tbody>
+        </table>
+
+        <h3 style="margin-top:16px;">FDAR Notes</h3>
+        <table class="print-table">
+          <thead>
+            <tr><th>Date/Time</th><th>FDAR</th><th>Author</th></tr>
+          </thead>
+          <tbody>
+            ${sortByLatest(rec.fdarNotes).slice(0,10).map(n => `
+              <tr>
+                <td>${escapeHtml(n.date)} ${escapeHtml(n.time)}</td>
+                <td>
+                  <b>F:</b> ${escapeHtml(n.focus)}<br>
+                  <b>D:</b> ${escapeHtml(n.data)}<br>
+                  <b>A:</b> ${escapeHtml(n.action)}<br>
+                  <b>R:</b> ${escapeHtml(n.response)}
+                </td>
+                <td>${escapeHtml(n.author)}</td>
+              </tr>
+            `).join("") || `<tr><td colspan="3">No entries</td></tr>`}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function drawVitalSignsChart(){
+      const rec = getCurrentRecord();
+      const canvas = document.getElementById("vsChartCanvas");
+      if(!canvas) return;
+
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+
+      ctx.clearRect(0,0,W,H);
+      ctx.fillStyle = "#fffdf5";
+      ctx.fillRect(0,0,W,H);
+
+      if(!rec || !rec.vitals || rec.vitals.length === 0){
+        ctx.fillStyle="#555";
+        ctx.font="16px Arial";
+        ctx.fillText("No vital signs data yet.",40,50);
+        return;
+      }
+
+      const data = sortByLatest(rec.vitals).slice().reverse();
+
+      /*
+        Nursing-style V/S graph layout:
+        - Far-left scale = PR/HR values
+        - Left scale = Temperature values
+        - Right side = actual plotted graph
+        - Time labels are placed above the graph
+        - BP remains listed below the graph
+      */
+      const margin = {left:160,right:40,top:88,bottom:96};
+      const chartW = W - margin.left - margin.right;
+      const chartH = H - margin.top - margin.bottom;
+
+      const tempMin=35, tempMax=41;
+      const hrMin=40, hrMax=180;
+
+      function tempY(t){
+        return margin.top + chartH - ((t-tempMin)/(tempMax-tempMin))*chartH;
+      }
+
+      function hrY(h){
+        return margin.top + chartH - ((h-hrMin)/(hrMax-hrMin))*chartH;
+      }
+
+      const xPos = data.map((_,i)=>{
+        return margin.left + (chartW/(Math.max(data.length-1,1)))*i;
+      });
+
+      // Left label columns
+      const hrScaleX = 46;
+      const tempScaleX = 112;
+      const graphLeft = margin.left;
+      const graphRight = margin.left + chartW;
+      const graphTop = margin.top;
+      const graphBottom = margin.top + chartH;
+
+      ctx.fillStyle="#111";
+      ctx.font="bold 13px Arial";
+      ctx.textAlign="center";
+      ctx.fillText("PR", hrScaleX, 24);
+      ctx.fillText("TEMP", tempScaleX, 24);
+
+      // Scale column guides
+      ctx.strokeStyle="#b8c2cc";
+      ctx.lineWidth=1;
+      ctx.beginPath();
+      ctx.moveTo(hrScaleX+30, graphTop);
+      ctx.lineTo(hrScaleX+30, graphBottom);
+      ctx.moveTo(tempScaleX+32, graphTop);
+      ctx.lineTo(tempScaleX+32, graphBottom);
+      ctx.stroke();
+
+      // Horizontal grid lines
+      ctx.strokeStyle="#ddd";
+      ctx.lineWidth=1;
+      for(let i=0;i<=12;i++){
+        let y=graphTop+(chartH/12)*i;
+        ctx.beginPath();
+        ctx.moveTo(graphLeft,y);
+        ctx.lineTo(graphRight,y);
+        ctx.stroke();
+      }
+
+      // Vertical grid lines for each V/S entry
+      for(let i=0;i<data.length;i++){
+        let x=xPos[i];
+        ctx.beginPath();
+        ctx.moveTo(x,graphTop);
+        ctx.lineTo(x,graphBottom);
+        ctx.stroke();
+      }
+
+      // Chart border
+      ctx.strokeStyle="#999";
+      ctx.strokeRect(graphLeft, graphTop, chartW, chartH);
+
+      // HR scale at far-left
+      ctx.textAlign="right";
+      ctx.textBaseline="middle";
+      ctx.font="12px Arial";
+      ctx.fillStyle="red";
+      for(let hr=hrMin; hr<=hrMax; hr+=20){
+        const y=hrY(hr);
+        ctx.fillText(`${hr}`, hrScaleX+24, y);
+      }
+
+      // Temperature scale beside HR scale, still on the left
+      ctx.fillStyle="#111";
+      for(let t=tempMin; t<=tempMax; t+=1){
+        const y=tempY(t);
+        ctx.fillText(`${t.toFixed(0)}°`, tempScaleX+24, y);
+      }
+
+      // Top labels: Date / Time / Shift
+      ctx.textAlign="center";
+      ctx.textBaseline="bottom";
+      ctx.font="11px Arial";
+      ctx.fillStyle="#111";
+      data.forEach((d,i)=>{
+        const x=xPos[i];
+        ctx.fillText(d.date || "", x, graphTop-48);
+        ctx.fillText(d.time || "", x, graphTop-32);
+        ctx.fillText(d.shift || "", x, graphTop-16);
+      });
+
+      ctx.textAlign="right";
+      ctx.font="bold 11px Arial";
+      ctx.fillStyle="#145da0";
+      ctx.fillText("DATE", graphLeft-8, graphTop-48);
+      ctx.fillText("TIME", graphLeft-8, graphTop-32);
+      ctx.fillText("SHIFT", graphLeft-8, graphTop-16);
+
+      // Bottom BP row
+      ctx.textAlign="center";
+      ctx.textBaseline="top";
+      ctx.font="bold 12px Arial";
+      ctx.fillStyle="#145da0";
+      data.forEach((d,i)=>{
+        const x=xPos[i];
+        ctx.fillText(d.bp || "", x, graphBottom+34);
+      });
+      ctx.textAlign="right";
+      ctx.fillText("BP", graphLeft-8, graphBottom+34);
+
+      // Temperature line: black
+      const tempPoints = data.map((d,i)=>{
+        let t=Number(d.temp);
+        if(Number.isNaN(t)) return null;
+        return {x:xPos[i], y:tempY(t)};
+      }).filter(Boolean);
+
+      if(tempPoints.length){
+        ctx.strokeStyle="black";
+        ctx.lineWidth=2;
+        ctx.beginPath();
+        tempPoints.forEach((p,i)=>{
+          if(i===0) ctx.moveTo(p.x,p.y);
+          else ctx.lineTo(p.x,p.y);
+        });
+        ctx.stroke();
+
+        tempPoints.forEach(p=>{
+          ctx.fillStyle="black";
+          ctx.beginPath();
+          ctx.arc(p.x,p.y,4,0,Math.PI*2);
+          ctx.fill();
+        });
+      }
+
+      // PR/HR line: red
+      const hrPoints = data.map((d,i)=>{
+        let h=Number(d.pulse);
+        if(Number.isNaN(h)) return null;
+        return {x:xPos[i], y:hrY(h)};
+      }).filter(Boolean);
+
+      if(hrPoints.length){
+        ctx.strokeStyle="red";
+        ctx.lineWidth=2;
+        ctx.beginPath();
+        hrPoints.forEach((p,i)=>{
+          if(i===0) ctx.moveTo(p.x,p.y);
+          else ctx.lineTo(p.x,p.y);
+        });
+        ctx.stroke();
+
+        hrPoints.forEach(p=>{
+          ctx.fillStyle="red";
+          ctx.beginPath();
+          ctx.arc(p.x,p.y,4,0,Math.PI*2);
+          ctx.fill();
+        });
+      }
+
+      // Legend
+      ctx.textAlign="left";
+      ctx.textBaseline="alphabetic";
+      ctx.fillStyle="black";
+      ctx.fillRect(graphLeft, 14, 18, 3);
+      ctx.fillStyle="#111";
+      ctx.font="12px Arial";
+      ctx.fillText("Temperature", graphLeft+24, 18);
+
+      ctx.fillStyle="red";
+      ctx.fillRect(graphLeft+140, 14, 18, 3);
+      ctx.fillStyle="#111";
+      ctx.fillText("PR / HR", graphLeft+164, 18);
+    }
+
+
+    function renderPendingDashboard(){
+      const rec = getCurrentRecord();
+      const box = document.getElementById("pendingDashboard");
+      if(!box) return;
+      if(!rec){
+        box.innerHTML = "No patient selected.";
+        return;
+      }
+
+      const pendingOrders = (rec.doctorsOrders || []).filter(x => (x.status || "Pending") === "Pending");
+      const pendingLabs = (rec.labs || []).filter(x => (x.status || "Pending") === "Pending");
+      const pendingMeds = (rec.medications || []).filter(x => x.given === "No");
+      const activeIV = (rec.iv || []).filter(x => !x.done);
+
+      let html = "";
+      if(pendingOrders.length) html += `<div class="pill-danger">${pendingOrders.length} Pending Doctor’s Order/s</div><br><br>`;
+      if(pendingLabs.length) html += `<div class="pill-danger">${pendingLabs.length} Pending Laboratory Request/s</div><br><br>`;
+      if(pendingMeds.length) html += `<div class="pill-danger">${pendingMeds.length} Medication/s Not Given</div><br><br>`;
+      if(activeIV.length) html += `<div class="pill-danger">${activeIV.length} IV Fluid/s Not Yet Marked Done</div>`;
+      box.innerHTML = html || `<span class="success">No pending tasks.</span>`;
+    }
+
+    function renderAll(){
+      renderDashboard();
+      renderPendingDashboard();
+      renderStickyBanner();
+      renderDemographicInputs();
+      renderHeadToToeInputs();
+      renderVitals();
+      renderIO();
+      renderDocOrders();
+      renderIv();
+      renderMeds();
+      renderLabs();
+      renderFdar();
+      renderSearchPatients(document.getElementById("patientSearchInput")?.value || "");
+      renderPrintableChart();
+      drawVitalSignsChart();
+    }
+
+    document.getElementById("saveDemographicBtn").addEventListener("click", () => {
+      const patientName = val("patientName");
+      const birthday = val("birthday");
+
+      if(!patientName || !birthday){
+        alert("Patient Name and Birthday are required.");
+        return;
+      }
+
+      let rec = getCurrentRecord();
+      if(!rec){
+        rec = createNewPatientRecordWithoutRender();
+      }
+
+      const hospitalNumber = rec.patient?.hospitalNumber || val("hospitalNumber") || generateSixDigitHospitalNumber();
+
+      rec.patient = {
+        patientName,
+        birthday,
+        ageDisplay: calculateAgeYMD(birthday),
+        sex: val("sex"),
+        patientCategory: val("patientCategory"),
+        religion: val("religion"),
+        bloodType: val("bloodType"),
+        hospitalNumber,
+        attendingPhysician: val("attendingPhysician"),
+        municipality: val("municipality"),
+        barangay: val("barangay"),
+        streetAddress: val("streetAddress"),
+        cc: val("cc"),
+        admittingDiagnosis: val("admittingDiagnosis"),
+        otherDiagnoses: val("otherDiagnoses"),
+        allergies: val("allergies"),
+        allergyReaction: val("allergyReaction"),
+        diet: val("diet"),
+        emergencyContact: val("emergencyContact"),
+        admissionDateTime: val("admissionDateTime"),
+        tags: {
+          fallRisk: document.getElementById("tagFallRisk").checked,
+          psychiatric: document.getElementById("tagPsych").checked,
+          closeMonitoring: document.getElementById("tagCloseMonitoring").checked,
+          isolation: document.getElementById("tagIsolation").checked,
+          seizure: document.getElementById("tagSeizure").checked,
+          aspiration: document.getElementById("tagAspiration").checked,
+          bleeding: document.getElementById("tagBleeding").checked,
+          otherToggle: document.getElementById("tagOtherPrecautionToggle").checked,
+          otherText: val("tagOtherPrecautionText")
+        }
+      };
+
+      saveState();
+      alert("Demographic profile saved.");
+    });
+
+    document.getElementById("saveHeadToToeBtn").addEventListener("click", () => {
+      const rec = getCurrentRecord();
+      if(!rec){
+        alert("Please create or select a patient record first.");
+        return;
+      }
+
+      computeGCS();
+      updatePainScaleVisibility();
+
+      rec.headToToe = {
+        gcsEye: val("gcsEye"),
+        gcsVerbal: val("gcsVerbal"),
+        gcsMotor: val("gcsMotor"),
+        gcsTotal: val("gcsTotal"),
+        painScaleType: val("painScaleType"),
+        adultPainScale: val("adultPainScale"),
+        pediaPainScale: val("pediaPainScale"),
+        painScore: getSelectedPainScore(),
+
+        general: val("httGeneral"),
+        neuro: val("httNeuro"),
+        heent: val("httHeent"),
+        resp: val("httResp"),
+        cardio: val("httCardio"),
+        gi: val("httGi"),
+        gu: val("httGu"),
+        ms: val("httMs"),
+        skin: val("httSkin"),
+        lines: val("httLines")
+      };
+
+      saveState();
+      alert("Head-to-toe assessment saved.");
+    });
+
+    document.getElementById("addVitalsBtn").addEventListener("click", () => {
+      const rec = getCurrentRecord();
+      if(!rec || !rec.patient.patientName){
+        alert("Please create or select a patient and save the demographic profile first.");
+        return;
+      }
+      if(!rec.headToToe.general && !rec.headToToe.neuro && !rec.headToToe.heent){
+        alert("Please complete the Head-to-Toe Assessment first.");
+        return;
+      }
+
+      const entry = {
+        date: val("vsDate"),
+        time: val("vsTime"),
+        shift: val("vsShift"),
+        temp: val("vsTemp"),
+        pulse: val("vsPulse"),
+        resp: val("vsResp"),
+        bp: val("vsBP"),
+        o2: val("vsO2"),
+        loc: val("vsLOC"),
+        nurse: val("vsNurse")
+      };
+
+      if(!entry.date || !entry.time || !entry.shift || !entry.nurse){
+        alert("Date, time, shift, and nurse who took the vital signs are required.");
+        return;
+      }
+
+      rec.vitals.unshift(entry);
+      saveState();
+      ["vsDate","vsTime","vsShift","vsTemp","vsPulse","vsResp","vsBP","vsO2","vsLOC","vsNurse"].forEach(id => setVal(id,""));
+    });
+
+    document.getElementById("addIoBtn").addEventListener("click", () => {
+      const rec = getCurrentRecord();
+      if(!rec){
+        alert("Please create or select a patient record first.");
+        return;
+      }
+      const entry = {
+        date: val("ioDate"),
+        time: val("ioTime"),
+        shift: val("ioShift"),
+        route: val("ioRoute"),
+        input: val("ioInput") || "0",
+        urine: val("ioUrine") || "0",
+        bm: val("ioBm") || "0",
+        drainage: val("ioDrainage") || "0",
+        vomit: val("ioVomit") || "0",
+        remarks: val("ioRemarks")
+      };
+      if(!entry.date || !entry.route){
+        alert("I&O date and route are required.");
+        return;
+      }
+      rec.io.unshift(entry);
+      saveState();
+      ["ioDate","ioTime","ioShift","ioRoute","ioRemarks"].forEach(id => setVal(id,""));
+      setVal("ioInput","0");
+      setVal("ioUrine","0");
+      setVal("ioBm","0");
+      setVal("ioDrainage","0");
+      setVal("ioVomit","0");
+    });
+
+    document.getElementById("addDocOrderBtn").addEventListener("click", () => {
+      const rec = getCurrentRecord();
+      if(!rec){
+        alert("Please create or select a patient record first.");
+        return;
+      }
+      const status = val("docOrderStatus") || "Pending";
+      const entry = {
+        date: val("docOrderDate"),
+        time: val("docOrderTime"),
+        physician: val("docOrderPhysician"),
+        order: val("docOrderText"),
+        status,
+        nurse: status === "Done" ? val("docOrderNurse") : ""
+      };
+      if(!entry.date || !entry.time || !entry.order){
+        alert("Doctor's order date, time, and order text are required.");
+        return;
+      }
+      if(entry.status === "Done" && !entry.nurse){
+        alert("Please enter the nurse name if the order is marked Done.");
+        return;
+      }
+      rec.doctorsOrders.unshift(entry);
+      saveState();
+      ["docOrderDate","docOrderTime","docOrderPhysician","docOrderText","docOrderStatus","docOrderNurse"].forEach(id => setVal(id,""));
+      setVal("docOrderStatus", "Pending");
+      updateDocOrderNurseVisibility();
+    });
+
+
+    function computeIvDropRate(){
+      const rate = Number(val("ivRate"));
+      const dropFactor = Number(val("ivDropFactor"));
+      if(!rate || !dropFactor){
+        setVal("ivDropRate", "");
+        return "";
+      }
+      const drops = Math.round((rate * dropFactor) / 60);
+      const text = `${drops} gtts/min`;
+      setVal("ivDropRate", text);
+      return text;
+    }
+
+    function toDateTimeLocalValue(date){
+      const yyyy = date.getFullYear();
+      const mm = String(date.getMonth() + 1).padStart(2, "0");
+      const dd = String(date.getDate()).padStart(2, "0");
+      const hh = String(date.getHours()).padStart(2, "0");
+      const min = String(date.getMinutes()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}T${hh}:${min}`;
+    }
+
+    function computeIvEstimatedEnd(){
+      const date = val("ivDate");
+      const time = val("ivTime");
+      const volume = Number(val("ivVolume"));
+      const rate = Number(val("ivRate"));
+      const runHours = Number(val("ivRunHours"));
+      computeIvDropRate();
+      if(!date || !time) return "";
+      const start = new Date(`${date}T${time}`);
+      if(Number.isNaN(start.getTime())) return "";
+      const hours = runHours || (volume && rate ? volume / rate : 0);
+      if(!hours) return "";
+      const end = new Date(start.getTime() + hours * 60 * 60 * 1000);
+      const endValue = toDateTimeLocalValue(end);
+      setVal("ivEstimatedEnd", endValue);
+      return endValue;
+    }
+
+    ["ivDate","ivTime","ivVolume","ivRate","ivRunHours","ivDropFactor"].forEach(id => {
+      document.getElementById(id).addEventListener("input", computeIvEstimatedEnd);
+      document.getElementById(id).addEventListener("change", computeIvEstimatedEnd);
+    });
+
+    document.getElementById("addIvBtn").addEventListener("click", () => {
+      const rec = getCurrentRecord();
+      if(!rec){
+        alert("Please create or select a patient record first.");
+        return;
+      }
+      const estimatedEnd = computeIvEstimatedEnd();
+      const dropRate = computeIvDropRate();
+      const entry = {
+        id: cryptoRandom(),
+        date: val("ivDate"),
+        time: val("ivTime"),
+        fluid: val("ivFluid"),
+        volume: val("ivVolume"),
+        rate: val("ivRate"),
+        runHours: val("ivRunHours"),
+        dropFactor: val("ivDropFactor"),
+        dropRate,
+        estimatedEnd,
+        site: val("ivSite"),
+        remarks: val("ivRemarks"),
+        nurse: val("ivNurse"),
+        done: false,
+        endedAt: ""
+      };
+      if(!entry.date || !entry.time || !entry.fluid || !entry.volume || !entry.rate || !entry.dropFactor || !entry.site){
+        alert("IV date, time, fluid, volume, rate, drop factor, and IV site are required.");
+        return;
+      }
+      rec.iv.unshift(entry);
+      saveState();
+      ["ivDate","ivTime","ivFluid","ivVolume","ivRate","ivRunHours","ivDropFactor","ivDropRate","ivEstimatedEnd","ivSite","ivRemarks","ivNurse"].forEach(id => setVal(id,""));
+    });
+
+
+    const medFrequencySchedules = {
+      OD: ["8:00 AM"],
+      BID: ["6:00 AM", "8:00 PM"],
+      TID: ["6:00 AM", "1:00 PM", "8:00 PM"],
+      QID: ["6:00 AM", "12:00 NN", "6:00 PM", "12:00 MN"],
+      STAT: ["STAT / Now"],
+      PRN: ["PRN / As needed"],
+      Others: ["Manual / As ordered"]
+    };
+
+    function updateMedTimeOptions(){
+      const frequency = val("medFrequency");
+      const medTime = document.getElementById("medTime");
+      const options = medFrequencySchedules[frequency] || [];
+      medTime.innerHTML = options.length
+        ? `<option value="">Select scheduled time</option>` + options.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("")
+        : `<option value="">Select frequency first</option>`;
+    }
+
+    document.getElementById("medFrequency").addEventListener("change", updateMedTimeOptions);
+
+    function updateDocOrderNurseVisibility(){
+      const show = val("docOrderStatus") === "Done";
+      document.getElementById("docOrderNurseWrap").classList.toggle("hidden", !show);
+      if(!show) setVal("docOrderNurse", "");
+    }
+    document.getElementById("docOrderStatus").addEventListener("change", updateDocOrderNurseVisibility);
+
+    function updateMedNurseVisibility(){
+      const show = val("medGiven") === "Yes";
+      document.getElementById("medNurseWrap").classList.toggle("hidden", !show);
+      if(!show) setVal("medNurse", "");
+    }
+    document.getElementById("medGiven").addEventListener("change", updateMedNurseVisibility);
+
+    document.getElementById("addMedBtn").addEventListener("click", () => {
+      const rec = getCurrentRecord();
+      if(!rec){
+        alert("Please create or select a patient record first.");
+        return;
+      }
+      const entry = {
+        date: val("medDate"),
+        time: val("medTime"),
+        name: val("medName"),
+        route: val("medRoute"),
+        dose: val("medDose"),
+        frequency: val("medFrequency"),
+        type: val("medType"),
+        given: val("medGiven"),
+        nurse: val("medGiven") === "Yes" ? val("medNurse") : ""
+      };
+      if(!entry.date || !entry.time || !entry.name || !entry.frequency){
+        alert("Medication date, frequency, scheduled time, and name are required.");
+        return;
+      }
+      if(entry.given === "Yes" && !entry.nurse){
+        alert("Please enter the nurse name if the medication was given.");
+        return;
+      }
+      rec.medications.unshift(entry);
+      saveState();
+      ["medDate","medName","medRoute","medDose","medFrequency","medType","medGiven","medNurse"].forEach(id => setVal(id,""));
+      updateMedTimeOptions();
+      updateMedNurseVisibility();
+    });
+
+    document.getElementById("addLabBtn").addEventListener("click", () => {
+      const rec = getCurrentRecord();
+      if(!rec){
+        alert("Please create or select a patient record first.");
+        return;
+      }
+      const entry = {
+        date: val("labDate"),
+        time: val("labTime"),
+        type: val("labType"),
+        status: val("labStatus") || "Pending"
+      };
+      if(!entry.date || !entry.time || !entry.type){
+        alert("Lab date, time, and type are required.");
+        return;
+      }
+      rec.labs.unshift(entry);
+      saveState();
+      ["labDate","labTime","labType","labStatus"].forEach(id => setVal(id,""));
+      setVal("labStatus", "Pending");
+    });
+
+    document.getElementById("addFdarBtn").addEventListener("click", () => {
+      const rec = getCurrentRecord();
+      if(!rec){
+        alert("Please create or select a patient record first.");
+        return;
+      }
+      const entry = {
+        date: val("fdarDate"),
+        time: val("fdarTime"),
+        author: val("fdarAuthor"),
+        focus: val("fdarFocus"),
+        data: val("fdarData"),
+        action: val("fdarAction"),
+        response: val("fdarResponse")
+      };
+      if(!entry.date || !entry.time){
+        alert("FDAR date and time are required.");
+        return;
+      }
+      rec.fdarNotes.unshift(entry);
+      saveState();
+      ["fdarDate","fdarTime","fdarAuthor","fdarFocus","fdarData","fdarAction","fdarResponse"].forEach(id => setVal(id,""));
+    });
+
+    document.getElementById("patientSearchInput").addEventListener("input", () => {
+      renderSearchPatients(val("patientSearchInput"));
+    });
+
+    document.getElementById("patientSearchBtn").addEventListener("click", () => {
+      renderSearchPatients(document.getElementById("patientSearchInput").value);
+    });
+
+    document.getElementById("patientSearchClearBtn").addEventListener("click", () => {
+      document.getElementById("patientSearchInput").value = "";
+      renderSearchPatients("");
+    });
+
+    document.getElementById("patientSearchInput").addEventListener("keydown", e => {
+      if(e.key === "Enter"){
+        renderSearchPatients(document.getElementById("patientSearchInput").value);
+      }
+    });
+
+    if(state.patients.length && !state.currentPatientId){
+      state.currentPatientId = state.patients[0].id;
+    }
+
+    initAuth();
+    renderAll();
+  </script>
+</body>
+</html>
